@@ -6,6 +6,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { NotificationBell } from "@/components/NotificationBell";
 import { GlobalSearch } from "@/components/GlobalSearch";
+import logoUrl from "@assets/logo.png";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -22,29 +23,8 @@ const navItems = [
 function Logo() {
   return (
     <div className="flex items-center gap-3">
-      <div className="relative w-9 h-9 shrink-0">
-        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-9 h-9">
-          <defs>
-            <linearGradient id="logoGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#FB923C" />
-              <stop offset="0.5" stopColor="#F97316" />
-              <stop offset="1" stopColor="#EA580C" />
-            </linearGradient>
-            <linearGradient id="logoGrad2" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#F97316" />
-              <stop offset="1" stopColor="#DC2626" />
-            </linearGradient>
-            <filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur" /><feMerge><feMergeNode in="coloredBlur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-          </defs>
-          <rect width="36" height="36" rx="10" fill="url(#logoGrad)" />
-          <rect width="36" height="18" rx="10" fill="white" opacity="0.08" />
-          <path d="M18 6C13.58 6 10 9.58 10 14C10 20.5 18 30 18 30C18 30 26 20.5 26 14C26 9.58 22.42 6 18 6Z" fill="white" opacity="0.97" filter="url(#glow)" />
-          <circle cx="18" cy="14" r="3.5" fill="url(#logoGrad2)" />
-          <circle cx="10" cy="30" r="2" fill="white" opacity="0.45" />
-          <circle cx="26" cy="30" r="2" fill="white" opacity="0.45" />
-          <line x1="10" y1="30" x2="15" y2="25" stroke="white" strokeWidth="1" opacity="0.3" />
-          <line x1="26" y1="30" x2="21" y2="25" stroke="white" strokeWidth="1" opacity="0.3" />
-        </svg>
+      <div className="relative w-10 h-10 shrink-0 rounded-xl overflow-hidden bg-white shadow-lg shadow-black/10 border border-white/10">
+        <img src={logoUrl} alt="Motion AI style logo" className="h-full w-full object-cover" />
       </div>
       <div className="flex flex-col leading-none">
         <span className="font-display font-bold text-white text-[15px] tracking-tight leading-none">LocalConnect</span>
