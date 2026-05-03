@@ -1,10 +1,21 @@
-import { useGetDashboardSummary, useGetRecentActivity } from "@workspace/api-client-react";
-import { Briefcase, Store, ShoppingBag, Wrench, Building2, CalendarDays, Users, AlertCircle } from "lucide-react";
+import { useGetDashboardSummary, useGetRecentActivity, useGetCategoryCounts } from "@workspace/api-client-react";
+import { Briefcase, Store, ShoppingBag, Wrench, Building2, CalendarDays, Users, AlertCircle, TrendingUp } from "lucide-react";
 import { Link } from "wouter";
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend
+} from "recharts";
+import { JOB_CATEGORY_LABELS, BUSINESS_CATEGORY_LABELS, SERVICE_CATEGORY_LABELS, label } from "@/lib/categoryLabels";
+
+const CHART_COLORS = ["#E07B39", "#0D9488", "#F59E0B", "#6366F1", "#EC4899", "#10B981", "#3B82F6", "#8B5CF6"];
+
+const ACTIVITY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  job: Briefcase, product: ShoppingBag, business: Store, event: CalendarDays,
+};
 
 export function Home() {
   const { data: summary, isLoading: isLoadingSummary } = useGetDashboardSummary();
-  const { data: recentActivity, isLoading: isLoadingActivity } = useGetRecentActivity({ limit: 5 });
+  const { data: recentActivity, isLoading: isLoadingActivity } = useGetRecentActivity({ limit: 8 });
+  const { data: categoryCounts } = useGetCategoryCounts();
 
   const statCards = [
     { label: "Total Jobs", value: summary?.totalJobs || 0, icon: Briefcase, color: "text-blue-500", bg: "bg-blue-500/10", link: "/jobs" },
@@ -13,9 +24,24 @@ export function Home() {
     { label: "Services", value: summary?.totalServices || 0, icon: Wrench, color: "text-purple-500", bg: "bg-purple-500/10", link: "/services" },
     { label: "Properties", value: summary?.totalProperties || 0, icon: Building2, color: "text-indigo-500", bg: "bg-indigo-500/10", link: "/properties" },
     { label: "Events", value: summary?.totalEvents || 0, icon: CalendarDays, color: "text-pink-500", bg: "bg-pink-500/10", link: "/events" },
-    { label: "Urgent Jobs", value: summary?.urgentJobsCount || 0, icon: AlertCircle, color: "text-red-500", bg: "bg-red-500/10", link: "/jobs?isUrgent=true" },
-    { label: "Total Users", value: summary?.totalUsers || 0, icon: Users, color: "text-primary", bg: "bg-primary/10", link: "/" },
+    { label: "Urgent Jobs", value: summary?.urgentJobsCount || 0, icon: AlertCircle, color: "text-red-500", bg: "bg-red-500/10", link: "/jobs" },
+    { label: "Total Users", value: summary?.totalUsers || 0, icon: Users, color: "text-primary", bg: "bg-primary/10", link: "/profile" },
   ];
+
+  const jobChartData = (categoryCounts?.jobCategories ?? []).slice(0, 8).map((j) => ({
+    name: label(JOB_CATEGORY_LABELS, j.category).replace(/ & /, " &\n"),
+    count: j.count,
+  }));
+
+  const bizChartData = (categoryCounts?.businessCategories ?? []).slice(0, 7).map((b) => ({
+    name: label(BUSINESS_CATEGORY_LABELS, b.category),
+    value: b.count,
+  }));
+
+  const svcChartData = (categoryCounts?.serviceCategories ?? []).slice(0, 6).map((s) => ({
+    name: label(SERVICE_CATEGORY_LABELS, s.category),
+    count: s.count,
+  }));
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -28,6 +54,7 @@ export function Home() {
         </p>
       </div>
 
+      {/* Stats grid */}
       {isLoadingSummary ? (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
@@ -55,7 +82,77 @@ export function Home() {
         </div>
       )}
 
+      {/* Charts */}
+      {(jobChartData.length > 0 || bizChartData.length > 0) && (
+        <div className="grid md:grid-cols-2 gap-6">
+          {jobChartData.length > 0 && (
+            <div className="bg-card border rounded-xl p-6 shadow-sm">
+              <h2 className="text-lg font-bold font-display mb-4 flex items-center gap-2">
+                <TrendingUp className="h-5 w-5 text-primary" />
+                Jobs by Category
+              </h2>
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={jobChartData} margin={{ top: 4, right: 8, left: -20, bottom: 50 }}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                  <XAxis dataKey="name" tick={{ fontSize: 10 }} angle={-30} textAnchor="end" interval={0} />
+                  <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
+                  <Tooltip />
+                  <Bar dataKey="count" name="Jobs" radius={[4, 4, 0, 0]}>
+                    {jobChartData.map((_, idx) => (
+                      <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+
+          {bizChartData.length > 0 && (
+            <div className="bg-card border rounded-xl p-6 shadow-sm">
+              <h2 className="text-lg font-bold font-display mb-4 flex items-center gap-2">
+                <Store className="h-5 w-5 text-primary" />
+                Business Categories
+              </h2>
+              <ResponsiveContainer width="100%" height={220}>
+                <PieChart>
+                  <Pie data={bizChartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`} labelLine={false}>
+                    {bizChartData.map((_, idx) => (
+                      <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Services chart */}
+      {svcChartData.length > 0 && (
+        <div className="bg-card border rounded-xl p-6 shadow-sm">
+          <h2 className="text-lg font-bold font-display mb-4 flex items-center gap-2">
+            <Wrench className="h-5 w-5 text-primary" />
+            Services by Category
+          </h2>
+          <ResponsiveContainer width="100%" height={180}>
+            <BarChart data={svcChartData} layout="vertical" margin={{ top: 4, right: 8, left: 80, bottom: 4 }}>
+              <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+              <XAxis type="number" tick={{ fontSize: 11 }} allowDecimals={false} />
+              <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} width={75} />
+              <Tooltip />
+              <Bar dataKey="count" name="Services" radius={[0, 4, 4, 0]}>
+                {svcChartData.map((_, idx) => (
+                  <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+
       <div className="grid md:grid-cols-2 gap-8">
+        {/* Recent Activity */}
         <div className="bg-card border rounded-xl p-6 shadow-sm">
           <h2 className="text-xl font-bold font-display mb-4 flex items-center gap-2">
             <span className="w-2 h-6 bg-primary rounded-sm inline-block"></span>
@@ -74,46 +171,56 @@ export function Home() {
               ))}
             </div>
           ) : (
-            <div className="space-y-6">
-              {recentActivity?.activities.map((activity) => (
-                <div key={activity.id} className="flex gap-4 group">
-                  <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                    <Briefcase className="h-5 w-5" />
+            <div className="space-y-5">
+              {recentActivity?.activities.map((activity) => {
+                const Icon = ACTIVITY_ICONS[activity.type as string] ?? Briefcase;
+                return (
+                  <div key={activity.id} className="flex gap-4 group">
+                    <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm leading-snug">
+                        <span className="font-semibold">{activity.actorName}</span>
+                        <span className="text-muted-foreground"> · {activity.title?.split(":")[0]}</span>
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{activity.description}</p>
+                      <p className="text-xs text-muted-foreground/50 mt-1">
+                        {new Date(activity.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                      </p>
+                    </div>
                   </div>
-                  <div className="flex-1">
-                    <p className="text-sm">
-                      <span className="font-semibold">{activity.actorName}</span> {activity.title}
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-1">{activity.description}</p>
-                    <p className="text-xs text-muted-foreground/60 mt-2">
-                      {new Date(activity.createdAt).toLocaleDateString()}
-                    </p>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
               {!recentActivity?.activities.length && (
-                <div className="text-center py-8 text-muted-foreground">
-                  No recent activity
-                </div>
+                <div className="text-center py-8 text-muted-foreground">No recent activity</div>
               )}
             </div>
           )}
         </div>
-        
-        <div className="bg-card border rounded-xl p-6 shadow-sm flex flex-col items-center justify-center text-center">
-          <div className="w-48 h-48 bg-primary/10 rounded-full flex items-center justify-center mb-6">
-            <Store className="h-24 w-24 text-primary opacity-80" />
-          </div>
-          <h2 className="text-2xl font-bold font-display mb-2">Grow Your Local Presence</h2>
-          <p className="text-muted-foreground mb-6 max-w-sm">
-            Join thousands of local businesses and workers building the economy together.
-          </p>
-          <div className="flex gap-3 w-full max-w-xs">
-            <Link href="/businesses" className="flex-1">
-              <button className="w-full bg-primary text-primary-foreground py-2 px-4 rounded-lg font-medium hover:bg-primary/90 transition-colors">
-                Explore Directory
-              </button>
-            </Link>
+
+        {/* Quick links card */}
+        <div className="bg-card border rounded-xl p-6 shadow-sm flex flex-col gap-4">
+          <h2 className="text-xl font-bold font-display flex items-center gap-2">
+            <span className="w-2 h-6 bg-secondary rounded-sm inline-block"></span>
+            Quick Actions
+          </h2>
+          <div className="grid grid-cols-2 gap-3 flex-1">
+            {[
+              { label: "Post a Job", href: "/jobs/post", icon: Briefcase, color: "bg-blue-500/10 text-blue-600 hover:bg-blue-500/20" },
+              { label: "Sell a Product", href: "/products/sell", icon: ShoppingBag, color: "bg-green-500/10 text-green-600 hover:bg-green-500/20" },
+              { label: "Browse Services", href: "/services", icon: Wrench, color: "bg-purple-500/10 text-purple-600 hover:bg-purple-500/20" },
+              { label: "Find Properties", href: "/properties", icon: Building2, color: "bg-indigo-500/10 text-indigo-600 hover:bg-indigo-500/20" },
+              { label: "Upcoming Events", href: "/events", icon: CalendarDays, color: "bg-pink-500/10 text-pink-600 hover:bg-pink-500/20" },
+              { label: "Notices Board", href: "/announcements", icon: AlertCircle, color: "bg-orange-500/10 text-orange-600 hover:bg-orange-500/20" },
+            ].map((item) => (
+              <Link key={item.href} href={item.href}>
+                <div className={`rounded-xl p-4 flex flex-col gap-2 cursor-pointer transition-colors ${item.color} h-full`}>
+                  <item.icon className="h-5 w-5" />
+                  <span className="text-sm font-semibold leading-tight">{item.label}</span>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </div>

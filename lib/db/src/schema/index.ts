@@ -6,3 +6,5 @@ export * from "./services";
 export * from "./properties";
 export * from "./events";
 export * from "./reviews";
+export * from "./notifications";
+export * from "./bookmarks";

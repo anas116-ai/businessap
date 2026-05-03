@@ -1,8 +1,10 @@
 import { useListJobs } from "@workspace/api-client-react";
 import { Link } from "wouter";
-import { Briefcase, MapPin, Clock, DollarSign, AlertCircle } from "lucide-react";
+import { Briefcase, MapPin, Clock, IndianRupee, AlertCircle, MessageCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { BookmarkButton } from "@/components/BookmarkButton";
+import { JOB_CATEGORY_LABELS, PAY_TYPE_LABELS, label } from "@/lib/categoryLabels";
 
 export function Jobs() {
   const { data, isLoading } = useListJobs();
@@ -28,55 +30,69 @@ export function Jobs() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {data?.jobs.map((job) => (
-            <Link key={job.id} href={`/jobs/${job.id}`}>
-              <div className="group bg-card border rounded-xl p-5 hover:border-primary/50 hover:shadow-md transition-all cursor-pointer flex flex-col h-full">
-                <div className="flex justify-between items-start mb-3">
-                  <div className="flex gap-2">
-                    {job.isUrgent && (
-                      <Badge variant="destructive" className="text-xs">
-                        <AlertCircle className="w-3 h-3 mr-1" />
-                        Urgent
-                      </Badge>
-                    )}
-                    <Badge variant="secondary" className="text-xs bg-primary/10 text-primary hover:bg-primary/20">
-                      {job.category}
+            <div key={job.id} className="group bg-card border rounded-xl p-5 hover:border-primary/50 hover:shadow-md transition-all flex flex-col h-full relative">
+              <div className="flex justify-between items-start mb-3">
+                <div className="flex gap-2 flex-wrap">
+                  {job.isUrgent && (
+                    <Badge variant="destructive" className="text-xs">
+                      <AlertCircle className="w-3 h-3 mr-1" />
+                      Urgent
                     </Badge>
-                  </div>
-                  <div className="text-sm font-semibold text-primary flex items-center">
-                    <DollarSign className="w-4 h-4 mr-0.5" />
-                    {job.payAmount} / {job.payType}
-                  </div>
+                  )}
+                  <Badge variant="secondary" className="text-xs bg-primary/10 text-primary hover:bg-primary/20">
+                    {label(JOB_CATEGORY_LABELS, job.category ?? "")}
+                  </Badge>
                 </div>
-                
-                <h3 className="font-bold text-lg mb-1 group-hover:text-primary transition-colors line-clamp-1">{job.title}</h3>
-                <p className="text-sm text-muted-foreground mb-4 font-medium">{job.employerName}</p>
-                
-                <div className="mt-auto space-y-2">
-                  <div className="flex items-center text-sm text-muted-foreground">
-                    <MapPin className="w-4 h-4 mr-2 text-primary/70" />
-                    <span className="line-clamp-1">{job.locationAddress}</span>
+                <BookmarkButton
+                  type="JOB"
+                  referenceId={job.id}
+                  title={job.title}
+                  description={job.locationAddress}
+                />
+              </div>
+
+              <Link href={`/jobs/${job.id}`}>
+                <h3 className="font-bold text-lg mb-1 group-hover:text-primary transition-colors line-clamp-1 cursor-pointer">{job.title}</h3>
+              </Link>
+              <p className="text-sm text-muted-foreground mb-3 font-medium">{job.employerName}</p>
+
+              <div className="mt-auto space-y-2">
+                <div className="flex items-center text-sm text-muted-foreground">
+                  <MapPin className="w-4 h-4 mr-2 text-primary/70 shrink-0" />
+                  <span className="line-clamp-1">{job.locationAddress}</span>
+                </div>
+                <div className="flex items-center text-sm text-muted-foreground">
+                  <Clock className="w-4 h-4 mr-2 text-primary/70 shrink-0" />
+                  <span>{job.timings}</span>
+                </div>
+                <div className="flex justify-between items-center pt-1">
+                  <div className="flex items-center text-sm font-bold text-primary">
+                    <IndianRupee className="w-4 h-4 mr-0.5" />
+                    {job.payAmount?.toLocaleString("en-IN")}
+                    <span className="text-muted-foreground font-normal ml-1">{label(PAY_TYPE_LABELS, job.payType ?? "")}</span>
                   </div>
-                  <div className="flex justify-between items-center text-sm text-muted-foreground">
-                    <div className="flex items-center">
-                      <Briefcase className="w-4 h-4 mr-2 text-primary/70" />
-                      {job.workType}
-                    </div>
-                    <div className="flex items-center">
-                      <Clock className="w-4 h-4 mr-2 text-primary/70" />
-                      {job.timings}
-                    </div>
-                  </div>
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(`Hi, I saw your job listing "${job.title}" on LocalConnect`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="flex items-center gap-1 text-xs text-green-600 hover:text-green-700 bg-green-500/10 hover:bg-green-500/20 px-2 py-1 rounded-lg transition-colors"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    WhatsApp
+                  </a>
                 </div>
               </div>
-            </Link>
-          ))}
-          {(!data?.jobs || data.jobs.length === 0) && (
-            <div className="col-span-full py-12 text-center border rounded-xl bg-muted/20">
-              <Briefcase className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-50" />
-              <h3 className="text-lg font-medium mb-1">No jobs found</h3>
-              <p className="text-muted-foreground mb-4">Try adjusting your filters or check back later.</p>
             </div>
-          )}
+          ))}
+        </div>
+      )}
+
+      {!isLoading && !data?.jobs.length && (
+        <div className="text-center py-16 text-muted-foreground">
+          <Briefcase className="h-12 w-12 mx-auto mb-4 opacity-30" />
+          <p className="text-lg font-medium">No jobs found</p>
+          <p className="text-sm mt-1">Be the first to post a job in your area</p>
         </div>
       )}
     </div>
