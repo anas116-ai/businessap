@@ -6,7 +6,8 @@ import {
   Utensils, HeartPulse, HardHat, Sparkles, Truck, ShoppingBag,
   Shield, Car, GraduationCap, Monitor, Leaf, Landmark, Scissors,
   Wrench, Camera, Users, BookOpen, Baby, Hammer, Zap, Phone,
-  DollarSign, Building, Globe, Heart, User
+  DollarSign, Building, Globe, Heart, User, Store, Home, Shirt,
+  BadgeIndianRupee, Factory, Bike, School, ChefHat, BadgeCheck
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BookmarkButton } from "@/components/BookmarkButton";
@@ -32,79 +33,79 @@ const CATEGORY_COLOR: Record<string, string> = {
   MECHANIC: "bg-zinc-500/10 text-zinc-700",
 };
 
-const CAT_ICON: Record<string, React.ComponentType<{ className?: string }>> = {
-  CATERING_AND_EVENTS: Utensils,
-  HOTEL_AND_RESTAURANT: Utensils,
-  COOKING_AND_TIFFIN: Utensils,
-  BAKERY_AND_SWEETS: Utensils,
-  MEDICAL_AND_PHARMACY: HeartPulse,
-  HOSPITAL_STAFF: HeartPulse,
-  LABORATORY_TECHNICIAN: HeartPulse,
-  VETERINARY: Heart,
-  HEALTHCARE_ASSISTANT: HeartPulse,
-  CONSTRUCTION_AND_LABOUR: HardHat,
-  MASONRY_AND_TILING: HardHat,
-  CARPENTRY: Hammer,
-  PAINTING_WORK: Sparkles,
-  PLUMBING_WORK: Wrench,
-  ELECTRICIAN_AND_PLUMBER: Zap,
-  AC_AND_REFRIGERATION: Zap,
-  SOLAR_AND_ELECTRICAL: Zap,
-  WELDING_AND_FABRICATION: Hammer,
-  CLEANING_AND_HOUSEKEEPING: Sparkles,
-  COOK_DOMESTIC: Utensils,
-  BABY_CARE: Baby,
-  ELDERLY_CARE: Heart,
-  DELIVERY_AND_LOGISTICS: Truck,
-  DRIVING: Car,
-  AUTO_DRIVER: Car,
-  TRUCK_AND_HGV: Truck,
-  COURIER_AND_POST: Truck,
-  RETAIL_AND_SALES: ShoppingBag,
-  MARKETING_AND_FIELD: ShoppingBag,
-  SHOWROOM_STAFF: ShoppingBag,
-  TEXTILE_AND_CLOTH: ShoppingBag,
-  SECURITY_AND_GUARD: Shield,
-  WATCHMAN_AND_GATEKEEPER: Shield,
-  DATA_ENTRY_AND_COMPUTER: Monitor,
-  MOBILE_REPAIR: Phone,
-  COMPUTER_HARDWARE: Monitor,
-  SOFTWARE_AND_IT: Monitor,
-  DIGITAL_MARKETING: Globe,
-  CONTENT_CREATION: Camera,
-  TEACHING_AND_TUTORING: GraduationCap,
-  SCHOOL_STAFF: BookOpen,
-  SPOKEN_ENGLISH: BookOpen,
-  MUSIC_AND_DANCE: Sparkles,
-  BEAUTY_AND_PARLOUR: Scissors,
-  BARBER_AND_SALOON: Scissors,
-  YOGA_AND_FITNESS: Heart,
-  SPA_AND_WELLNESS: Heart,
-  MECHANIC: Wrench,
-  TWO_WHEELER_MECHANIC: Wrench,
-  TRACTOR_AND_FARM_EQUIPMENT: Wrench,
-  TAILORING: Scissors,
-  WEAVING_AND_HANDICRAFTS: Sparkles,
-  GOLDSMITH_AND_JEWELLERY: Sparkles,
-  PRINTING_AND_PRESS: Monitor,
-  PHOTOGRAPHY: Camera,
-  WEDDING_SERVICES: Sparkles,
-  AGRICULTURE_WORK: Leaf,
-  FISHING: Leaf,
-  POULTRY_AND_DAIRY: Leaf,
-  HORTICULTURE: Leaf,
-  BANKING_AND_FINANCE: DollarSign,
-  INSURANCE_AGENT: DollarSign,
-  ACCOUNTING_AND_AUDIT: DollarSign,
-  GOVERNMENT_JOBS: Building,
-  POLICE_AND_MILITARY: Shield,
-  OFFICE_ADMIN: Briefcase,
-  PART_TIME_STUDENT_JOBS: User,
-  INTERNSHIP: User,
-  WORK_FROM_HOME: Monitor,
-  FRANCHISE_AND_BUSINESS: Building,
-  NGO_AND_SOCIAL: Users,
-  OTHER: Briefcase,
+const CAT_ICON: Record<string, { icon: React.ComponentType<{ className?: string }>; emoji: string }> = {
+  CATERING_AND_EVENTS: { icon: ChefHat, emoji: "🍽️" },
+  HOTEL_AND_RESTAURANT: { icon: Utensils, emoji: "🍜" },
+  COOKING_AND_TIFFIN: { icon: Utensils, emoji: "🥘" },
+  BAKERY_AND_SWEETS: { icon: Utensils, emoji: "🧁" },
+  MEDICAL_AND_PHARMACY: { icon: HeartPulse, emoji: "🩺" },
+  HOSPITAL_STAFF: { icon: HeartPulse, emoji: "🏥" },
+  LABORATORY_TECHNICIAN: { icon: HeartPulse, emoji: "🧪" },
+  VETERINARY: { icon: Heart, emoji: "🐾" },
+  HEALTHCARE_ASSISTANT: { icon: HeartPulse, emoji: "💊" },
+  CONSTRUCTION_AND_LABOUR: { icon: HardHat, emoji: "🏗️" },
+  MASONRY_AND_TILING: { icon: HardHat, emoji: "🧱" },
+  CARPENTRY: { icon: Hammer, emoji: "🪚" },
+  PAINTING_WORK: { icon: Sparkles, emoji: "🎨" },
+  PLUMBING_WORK: { icon: Wrench, emoji: "🔧" },
+  ELECTRICIAN_AND_PLUMBER: { icon: Zap, emoji: "⚡" },
+  AC_AND_REFRIGERATION: { icon: Zap, emoji: "❄️" },
+  SOLAR_AND_ELECTRICAL: { icon: Zap, emoji: "☀️" },
+  WELDING_AND_FABRICATION: { icon: Hammer, emoji: "🔥" },
+  CLEANING_AND_HOUSEKEEPING: { icon: Sparkles, emoji: "🧹" },
+  COOK_DOMESTIC: { icon: Utensils, emoji: "👩‍🍳" },
+  BABY_CARE: { icon: Baby, emoji: "👶" },
+  ELDERLY_CARE: { icon: Heart, emoji: "🤝" },
+  DELIVERY_AND_LOGISTICS: { icon: Truck, emoji: "📦" },
+  DRIVING: { icon: Car, emoji: "🚗" },
+  AUTO_DRIVER: { icon: Car, emoji: "🛺" },
+  TRUCK_AND_HGV: { icon: Truck, emoji: "🚚" },
+  COURIER_AND_POST: { icon: Truck, emoji: "📮" },
+  RETAIL_AND_SALES: { icon: ShoppingBag, emoji: "🛍️" },
+  MARKETING_AND_FIELD: { icon: ShoppingBag, emoji: "📣" },
+  SHOWROOM_STAFF: { icon: Store, emoji: "🏪" },
+  TEXTILE_AND_CLOTH: { icon: Shirt, emoji: "👕" },
+  SECURITY_AND_GUARD: { icon: Shield, emoji: "🛡️" },
+  WATCHMAN_AND_GATEKEEPER: { icon: Shield, emoji: "🚪" },
+  DATA_ENTRY_AND_COMPUTER: { icon: Monitor, emoji: "⌨️" },
+  MOBILE_REPAIR: { icon: Phone, emoji: "📱" },
+  COMPUTER_HARDWARE: { icon: Monitor, emoji: "🖥️" },
+  SOFTWARE_AND_IT: { icon: Monitor, emoji: "💻" },
+  DIGITAL_MARKETING: { icon: Globe, emoji: "🌐" },
+  CONTENT_CREATION: { icon: Camera, emoji: "🎥" },
+  TEACHING_AND_TUTORING: { icon: GraduationCap, emoji: "📚" },
+  SCHOOL_STAFF: { icon: BookOpen, emoji: "🏫" },
+  SPOKEN_ENGLISH: { icon: BookOpen, emoji: "🗣️" },
+  MUSIC_AND_DANCE: { icon: Sparkles, emoji: "🎶" },
+  BEAUTY_AND_PARLOUR: { icon: Scissors, emoji: "💇" },
+  BARBER_AND_SALOON: { icon: Scissors, emoji: "✂️" },
+  YOGA_AND_FITNESS: { icon: Heart, emoji: "🧘" },
+  SPA_AND_WELLNESS: { icon: Heart, emoji: "✨" },
+  MECHANIC: { icon: Wrench, emoji: "🛠️" },
+  TWO_WHEELER_MECHANIC: { icon: Bike, emoji: "🛵" },
+  TRACTOR_AND_FARM_EQUIPMENT: { icon: Factory, emoji: "🚜" },
+  TAILORING: { icon: Scissors, emoji: "🧵" },
+  WEAVING_AND_HANDICRAFTS: { icon: Sparkles, emoji: "🧶" },
+  GOLDSMITH_AND_JEWELLERY: { icon: Sparkles, emoji: "💍" },
+  PRINTING_AND_PRESS: { icon: Monitor, emoji: "🖨️" },
+  PHOTOGRAPHY: { icon: Camera, emoji: "📸" },
+  WEDDING_SERVICES: { icon: Sparkles, emoji: "💍" },
+  AGRICULTURE_WORK: { icon: Leaf, emoji: "🌾" },
+  FISHING: { icon: Leaf, emoji: "🎣" },
+  POULTRY_AND_DAIRY: { icon: Leaf, emoji: "🐄" },
+  HORTICULTURE: { icon: Leaf, emoji: "🌿" },
+  BANKING_AND_FINANCE: { icon: DollarSign, emoji: "💰" },
+  INSURANCE_AGENT: { icon: DollarSign, emoji: "🧾" },
+  ACCOUNTING_AND_AUDIT: { icon: DollarSign, emoji: "📊" },
+  GOVERNMENT_JOBS: { icon: Building, emoji: "🏛️" },
+  POLICE_AND_MILITARY: { icon: Shield, emoji: "👮" },
+  OFFICE_ADMIN: { icon: Briefcase, emoji: "🗂️" },
+  PART_TIME_STUDENT_JOBS: { icon: User, emoji: "🎓" },
+  INTERNSHIP: { icon: User, emoji: "🧑‍💼" },
+  WORK_FROM_HOME: { icon: Monitor, emoji: "🏠" },
+  FRANCHISE_AND_BUSINESS: { icon: Building, emoji: "🏢" },
+  NGO_AND_SOCIAL: { icon: Users, emoji: "🤝" },
+  OTHER: { icon: BadgeCheck, emoji: "✨" },
 };
 
 const CAT_BG: string[] = [
@@ -311,16 +312,17 @@ function JobCategoriesGrid({
         )}
       </div>
 
-      <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2">
+      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3">
         {visible.map((cat, idx) => {
-          const Icon = CAT_ICON[cat] ?? Briefcase;
+          const meta = CAT_ICON[cat] ?? { icon: Briefcase, emoji: "🔹" };
+          const Icon = meta.icon;
           const count = categoryCounts[cat] ?? 0;
           const isActive = activeCategory === cat;
           const gradient = CAT_BG[idx % CAT_BG.length];
           return (
             <button key={cat} onClick={() => onCategoryClick(cat)}
               className={cn(
-                "flex flex-col items-center gap-2 p-2.5 rounded-2xl text-center transition-all duration-200 border",
+                "flex flex-col items-center gap-2.5 p-3 rounded-2xl text-center transition-all duration-200 border min-h-[132px]",
                 isActive
                   ? "border-primary/30 bg-primary/5 shadow-sm scale-[1.03]"
                   : count > 0
@@ -328,10 +330,11 @@ function JobCategoriesGrid({
                     : "border-border/30 bg-muted/20 opacity-60 cursor-default"
               )}>
               <div className={cn(
-                "w-9 h-9 rounded-xl flex items-center justify-center shrink-0",
+                "w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-lg",
                 isActive ? `bg-gradient-to-br ${gradient} shadow-sm` : count > 0 ? `bg-gradient-to-br ${gradient} opacity-80` : "bg-muted"
               )}>
-                <Icon className="h-4 w-4 text-white" />
+                <span className="leading-none">{meta.emoji}</span>
+                <Icon className="hidden h-4 w-4 text-white" />
               </div>
               <span className={cn("text-[10px] font-semibold leading-tight line-clamp-2", isActive ? "text-primary" : count > 0 ? "text-foreground" : "text-muted-foreground")}>
                 {label(JOB_CATEGORY_LABELS, cat).replace(" & ", " &\n")}
