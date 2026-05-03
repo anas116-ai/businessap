@@ -3,20 +3,46 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: LocalConnect Pro API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: users
+    description: User management
+  - name: jobs
+    description: Job marketplace
+  - name: applications
+    description: Job applications
+  - name: businesses
+    description: Business directory
+  - name: products
+    description: Product marketplace
+  - name: services
+    description: Services marketplace
+  - name: bookings
+    description: Service bookings
+  - name: properties
+    description: Real estate listings
+  - name: events
+    description: Events
+  - name: announcements
+    description: Community announcements
+  - name: reviews
+    description: Reviews and ratings
+  - name: dashboard
+    description: Dashboard summaries
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +50,906 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── AUTH ───────────────────────────────────────────────────────────────────
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Not authenticated
+
+  # ─── USERS ──────────────────────────────────────────────────────────────────
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List users
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+        - name: district
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserListResponse"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /users/{id}/update:
+    post:
+      operationId: updateUserProfile
+      tags: [users]
+      summary: Update user profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserBody"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  # ─── JOBS ────────────────────────────────────────────────────────────────────
+  /jobs:
+    get:
+      operationId: listJobs
+      tags: [jobs]
+      summary: List jobs with filters
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: district
+          in: query
+          schema:
+            type: string
+        - name: workType
+          in: query
+          schema:
+            type: string
+        - name: payType
+          in: query
+          schema:
+            type: string
+        - name: isUrgent
+          in: query
+          schema:
+            type: boolean
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Jobs list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobListResponse"
+    post:
+      operationId: createJob
+      tags: [jobs]
+      summary: Post a new job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateJobBody"
+      responses:
+        "201":
+          description: Created job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+
+  /jobs/{id}:
+    get:
+      operationId: getJob
+      tags: [jobs]
+      summary: Get job by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Job detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+
+  /jobs/{id}/update:
+    post:
+      operationId: updateJob
+      tags: [jobs]
+      summary: Update a job
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateJobBody"
+      responses:
+        "200":
+          description: Updated job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+
+  # ─── APPLICATIONS ──────────────────────────────────────────────────────────
+  /jobs/{id}/apply:
+    post:
+      operationId: applyToJob
+      tags: [applications]
+      summary: Apply to a job
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateApplicationBody"
+      responses:
+        "201":
+          description: Application created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+
+  /jobs/{id}/applications:
+    get:
+      operationId: getJobApplications
+      tags: [applications]
+      summary: Get applications for a job
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Applications list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicationListResponse"
+
+  /applications/{id}/status:
+    post:
+      operationId: updateApplicationStatus
+      tags: [applications]
+      summary: Update application status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateApplicationStatusBody"
+      responses:
+        "200":
+          description: Updated application
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+
+  /my/applications:
+    get:
+      operationId: getMyApplications
+      tags: [applications]
+      summary: Get applications by current user
+      responses:
+        "200":
+          description: My applications
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicationListResponse"
+
+  /my/jobs:
+    get:
+      operationId: getMyJobs
+      tags: [jobs]
+      summary: Get jobs posted by current user
+      responses:
+        "200":
+          description: My posted jobs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobListResponse"
+
+  # ─── BUSINESSES ─────────────────────────────────────────────────────────────
+  /businesses:
+    get:
+      operationId: listBusinesses
+      tags: [businesses]
+      summary: List businesses
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: district
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: isOpen
+          in: query
+          schema:
+            type: boolean
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Businesses list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BusinessListResponse"
+    post:
+      operationId: createBusiness
+      tags: [businesses]
+      summary: Register a business
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBusinessBody"
+      responses:
+        "201":
+          description: Created business
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+
+  /businesses/{id}:
+    get:
+      operationId: getBusiness
+      tags: [businesses]
+      summary: Get business by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Business detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+
+  # ─── PRODUCTS ───────────────────────────────────────────────────────────────
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List products
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: condition
+          in: query
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: district
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Products list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductListResponse"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: List a new product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductBody"
+      responses:
+        "201":
+          description: Created product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get product by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Product detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  # ─── SERVICES ───────────────────────────────────────────────────────────────
+  /services:
+    get:
+      operationId: listServices
+      tags: [services]
+      summary: List services
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: district
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Services list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceListResponse"
+    post:
+      operationId: createService
+      tags: [services]
+      summary: Create a service listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateServiceBody"
+      responses:
+        "201":
+          description: Created service
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Service"
+
+  /services/{id}:
+    get:
+      operationId: getService
+      tags: [services]
+      summary: Get service by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Service detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Service"
+
+  /services/{id}/book:
+    post:
+      operationId: bookService
+      tags: [bookings]
+      summary: Book a service
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookingBody"
+      responses:
+        "201":
+          description: Booking created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /my/bookings:
+    get:
+      operationId: getMyBookings
+      tags: [bookings]
+      summary: Get bookings by current user
+      responses:
+        "200":
+          description: My bookings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingListResponse"
+
+  # ─── PROPERTIES ─────────────────────────────────────────────────────────────
+  /properties:
+    get:
+      operationId: listProperties
+      tags: [properties]
+      summary: List properties
+      parameters:
+        - name: propertyType
+          in: query
+          schema:
+            type: string
+        - name: listingType
+          in: query
+          schema:
+            type: string
+        - name: district
+          in: query
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Properties list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyListResponse"
+    post:
+      operationId: createProperty
+      tags: [properties]
+      summary: Create a property listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePropertyBody"
+      responses:
+        "201":
+          description: Created property
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+
+  /properties/{id}:
+    get:
+      operationId: getProperty
+      tags: [properties]
+      summary: Get property by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Property detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+
+  # ─── EVENTS ─────────────────────────────────────────────────────────────────
+  /events:
+    get:
+      operationId: listEvents
+      tags: [events]
+      summary: List events
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: district
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Events list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventListResponse"
+    post:
+      operationId: createEvent
+      tags: [events]
+      summary: Create an event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEventBody"
+      responses:
+        "201":
+          description: Created event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+
+  /events/{id}:
+    get:
+      operationId: getEvent
+      tags: [events]
+      summary: Get event by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Event detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+
+  # ─── ANNOUNCEMENTS ──────────────────────────────────────────────────────────
+  /announcements:
+    get:
+      operationId: listAnnouncements
+      tags: [announcements]
+      summary: List community announcements
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: district
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Announcements list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnnouncementListResponse"
+    post:
+      operationId: createAnnouncement
+      tags: [announcements]
+      summary: Post a community announcement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAnnouncementBody"
+      responses:
+        "201":
+          description: Created announcement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Announcement"
+
+  # ─── REVIEWS ────────────────────────────────────────────────────────────────
+  /reviews:
+    post:
+      operationId: createReview
+      tags: [reviews]
+      summary: Post a review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReviewBody"
+      responses:
+        "201":
+          description: Created review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  /reviews/{userId}:
+    get:
+      operationId: getUserReviews
+      tags: [reviews]
+      summary: Get reviews for a user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Reviews list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewListResponse"
+
+  # ─── DASHBOARD ──────────────────────────────────────────────────────────────
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get platform-wide summary stats
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent platform activity
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecentActivityResponse"
+
+  /dashboard/top-jobs:
+    get:
+      operationId: getTopJobs
+      tags: [dashboard]
+      summary: Get urgent and top jobs
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 6
+      responses:
+        "200":
+          description: Top jobs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobListResponse"
+
+  /dashboard/featured-businesses:
+    get:
+      operationId: getFeaturedBusinesses
+      tags: [dashboard]
+      summary: Get featured/top-rated businesses
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 6
+      responses:
+        "200":
+          description: Featured businesses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BusinessListResponse"
+
+  /dashboard/category-counts:
+    get:
+      operationId: getCategoryCounts
+      tags: [dashboard]
+      summary: Get counts per category across all modules
+      responses:
+        "200":
+          description: Category counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryCountsResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +957,932 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    # ─── USER ─────────────────────────────────────────────────────────────────
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: string
+        fullName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+          nullable: true
+        profileImage:
+          type: string
+          nullable: true
+        gender:
+          type: string
+          nullable: true
+        roles:
+          type: array
+          items:
+            type: string
+        district:
+          type: string
+          nullable: true
+        state:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+      required: [id, fullName, phone, roles, isActive, createdAt]
+
+    UserListResponse:
+      type: object
+      properties:
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserProfile"
+        total:
+          type: integer
+      required: [users, total]
+
+    UpdateUserBody:
+      type: object
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+        profileImage:
+          type: string
+        gender:
+          type: string
+        district:
+          type: string
+        state:
+          type: string
+        pincode:
+          type: string
+
+    # ─── JOB ──────────────────────────────────────────────────────────────────
+    Job:
+      type: object
+      properties:
+        id:
+          type: string
+        employerId:
+          type: string
+        employerName:
+          type: string
+        employerImage:
+          type: string
+          nullable: true
+        title:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        timings:
+          type: string
+        payAmount:
+          type: number
+        payType:
+          type: string
+        totalPositions:
+          type: integer
+        filledPositions:
+          type: integer
+        isUrgent:
+          type: boolean
+        status:
+          type: string
+        locationAddress:
+          type: string
+        workType:
+          type: string
+        skillsRequired:
+          type: array
+          items:
+            type: string
+        postedAt:
+          type: string
+        expiresAt:
+          type: string
+          nullable: true
+        applicationsCount:
+          type: integer
+      required: [id, employerId, employerName, title, category, description, timings, payAmount, payType, totalPositions, filledPositions, isUrgent, status, locationAddress, workType, skillsRequired, postedAt, applicationsCount]
+
+    JobListResponse:
+      type: object
+      properties:
+        jobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/Job"
+        total:
+          type: integer
+      required: [jobs, total]
+
+    CreateJobBody:
+      type: object
+      properties:
+        title:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        timings:
+          type: string
+        payAmount:
+          type: number
+        payType:
+          type: string
+        totalPositions:
+          type: integer
+        locationAddress:
+          type: string
+        workType:
+          type: string
+        skillsRequired:
+          type: array
+          items:
+            type: string
+        isUrgent:
+          type: boolean
+        expiresAt:
+          type: string
+          nullable: true
+      required: [title, category, description, timings, payAmount, payType, totalPositions, locationAddress, workType, skillsRequired]
+
+    UpdateJobBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+        payAmount:
+          type: number
+        isUrgent:
+          type: boolean
+
+    Application:
+      type: object
+      properties:
+        id:
+          type: string
+        jobId:
+          type: string
+        jobTitle:
+          type: string
+        workerId:
+          type: string
+        workerName:
+          type: string
+        workerImage:
+          type: string
+          nullable: true
+        coverNote:
+          type: string
+          nullable: true
+        status:
+          type: string
+        appliedAt:
+          type: string
+      required: [id, jobId, jobTitle, workerId, workerName, status, appliedAt]
+
+    ApplicationListResponse:
+      type: object
+      properties:
+        applications:
+          type: array
+          items:
+            $ref: "#/components/schemas/Application"
+        total:
+          type: integer
+      required: [applications, total]
+
+    CreateApplicationBody:
+      type: object
+      properties:
+        coverNote:
+          type: string
+          nullable: true
+
+    UpdateApplicationStatusBody:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    # ─── BUSINESS ─────────────────────────────────────────────────────────────
+    Business:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        businessName:
+          type: string
+        category:
+          type: string
+        subCategory:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        logoUrl:
+          type: string
+          nullable: true
+        coverImageUrl:
+          type: string
+          nullable: true
+        district:
+          type: string
+          nullable: true
+        state:
+          type: string
+          nullable: true
+        isVerified:
+          type: boolean
+        isOpen:
+          type: boolean
+        openTime:
+          type: string
+          nullable: true
+        closeTime:
+          type: string
+          nullable: true
+        rating:
+          type: number
+        totalReviews:
+          type: integer
+        createdAt:
+          type: string
+      required: [id, userId, businessName, category, isVerified, isOpen, rating, totalReviews, createdAt]
+
+    BusinessListResponse:
+      type: object
+      properties:
+        businesses:
+          type: array
+          items:
+            $ref: "#/components/schemas/Business"
+        total:
+          type: integer
+      required: [businesses, total]
+
+    CreateBusinessBody:
+      type: object
+      properties:
+        businessName:
+          type: string
+        category:
+          type: string
+        subCategory:
+          type: string
+        description:
+          type: string
+        logoUrl:
+          type: string
+        openTime:
+          type: string
+        closeTime:
+          type: string
+      required: [businessName, category]
+
+    # ─── PRODUCT ──────────────────────────────────────────────────────────────
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+        sellerId:
+          type: string
+        sellerName:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        price:
+          type: number
+        discountPrice:
+          type: number
+          nullable: true
+        quantityAvailable:
+          type: integer
+        unit:
+          type: string
+          nullable: true
+        images:
+          type: array
+          items:
+            type: string
+        isAvailable:
+          type: boolean
+        isNegotiable:
+          type: boolean
+        condition:
+          type: string
+        brand:
+          type: string
+          nullable: true
+        district:
+          type: string
+          nullable: true
+        viewsCount:
+          type: integer
+        createdAt:
+          type: string
+      required: [id, sellerId, sellerName, name, description, category, price, quantityAvailable, images, isAvailable, isNegotiable, condition, viewsCount, createdAt]
+
+    ProductListResponse:
+      type: object
+      properties:
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        total:
+          type: integer
+      required: [products, total]
+
+    CreateProductBody:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        price:
+          type: number
+        discountPrice:
+          type: number
+          nullable: true
+        quantityAvailable:
+          type: integer
+        unit:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        condition:
+          type: string
+        brand:
+          type: string
+        isNegotiable:
+          type: boolean
+      required: [name, description, category, price, quantityAvailable, condition]
+
+    # ─── SERVICE ──────────────────────────────────────────────────────────────
+    Service:
+      type: object
+      properties:
+        id:
+          type: string
+        providerId:
+          type: string
+        providerName:
+          type: string
+        providerImage:
+          type: string
+          nullable: true
+        title:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+          nullable: true
+        priceType:
+          type: string
+        duration:
+          type: string
+          nullable: true
+        includes:
+          type: array
+          items:
+            type: string
+        images:
+          type: array
+          items:
+            type: string
+        isAvailable:
+          type: boolean
+        locationType:
+          type: string
+        serviceArea:
+          type: array
+          items:
+            type: string
+        rating:
+          type: number
+        totalBookings:
+          type: integer
+        createdAt:
+          type: string
+      required: [id, providerId, providerName, title, category, description, priceType, includes, images, isAvailable, locationType, serviceArea, rating, totalBookings, createdAt]
+
+    ServiceListResponse:
+      type: object
+      properties:
+        services:
+          type: array
+          items:
+            $ref: "#/components/schemas/Service"
+        total:
+          type: integer
+      required: [services, total]
+
+    CreateServiceBody:
+      type: object
+      properties:
+        title:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+          nullable: true
+        priceType:
+          type: string
+        duration:
+          type: string
+        includes:
+          type: array
+          items:
+            type: string
+        locationType:
+          type: string
+        serviceArea:
+          type: array
+          items:
+            type: string
+      required: [title, category, description, priceType, locationType, serviceArea]
+
+    Booking:
+      type: object
+      properties:
+        id:
+          type: string
+        serviceId:
+          type: string
+        serviceTitle:
+          type: string
+        customerId:
+          type: string
+        customerName:
+          type: string
+        bookingDate:
+          type: string
+        timeSlot:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        totalAmount:
+          type: number
+          nullable: true
+        status:
+          type: string
+        paymentStatus:
+          type: string
+        createdAt:
+          type: string
+      required: [id, serviceId, serviceTitle, customerId, customerName, bookingDate, status, paymentStatus, createdAt]
+
+    BookingListResponse:
+      type: object
+      properties:
+        bookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+        total:
+          type: integer
+      required: [bookings, total]
+
+    CreateBookingBody:
+      type: object
+      properties:
+        bookingDate:
+          type: string
+        timeSlot:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required: [bookingDate]
+
+    # ─── PROPERTY ─────────────────────────────────────────────────────────────
+    Property:
+      type: object
+      properties:
+        id:
+          type: string
+        ownerId:
+          type: string
+        ownerName:
+          type: string
+        title:
+          type: string
+        propertyType:
+          type: string
+        listingType:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        isNegotiable:
+          type: boolean
+        areaSqft:
+          type: number
+          nullable: true
+        bedrooms:
+          type: integer
+          nullable: true
+        bathrooms:
+          type: integer
+          nullable: true
+        furnishing:
+          type: string
+          nullable: true
+        parking:
+          type: boolean
+        amenities:
+          type: array
+          items:
+            type: string
+        images:
+          type: array
+          items:
+            type: string
+        address:
+          type: string
+        district:
+          type: string
+          nullable: true
+        status:
+          type: string
+        availableFrom:
+          type: string
+          nullable: true
+        viewsCount:
+          type: integer
+        createdAt:
+          type: string
+      required: [id, ownerId, ownerName, title, propertyType, listingType, description, price, isNegotiable, parking, amenities, images, address, status, viewsCount, createdAt]
+
+    PropertyListResponse:
+      type: object
+      properties:
+        properties:
+          type: array
+          items:
+            $ref: "#/components/schemas/Property"
+        total:
+          type: integer
+      required: [properties, total]
+
+    CreatePropertyBody:
+      type: object
+      properties:
+        title:
+          type: string
+        propertyType:
+          type: string
+        listingType:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        areaSqft:
+          type: number
+        bedrooms:
+          type: integer
+        bathrooms:
+          type: integer
+        furnishing:
+          type: string
+        address:
+          type: string
+        amenities:
+          type: array
+          items:
+            type: string
+      required: [title, propertyType, listingType, description, price, address]
+
+    # ─── EVENT ────────────────────────────────────────────────────────────────
+    Event:
+      type: object
+      properties:
+        id:
+          type: string
+        organizerId:
+          type: string
+        organizerName:
+          type: string
+        title:
+          type: string
+        type:
+          type: string
+        description:
+          type: string
+        startDate:
+          type: string
+        endDate:
+          type: string
+          nullable: true
+        venue:
+          type: string
+        district:
+          type: string
+          nullable: true
+        entryFee:
+          type: number
+          nullable: true
+        maxAttendees:
+          type: integer
+          nullable: true
+        images:
+          type: array
+          items:
+            type: string
+        tags:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+        attendeesCount:
+          type: integer
+        createdAt:
+          type: string
+      required: [id, organizerId, organizerName, title, type, description, startDate, venue, images, tags, status, attendeesCount, createdAt]
+
+    EventListResponse:
+      type: object
+      properties:
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/Event"
+        total:
+          type: integer
+      required: [events, total]
+
+    CreateEventBody:
+      type: object
+      properties:
+        title:
+          type: string
+        type:
+          type: string
+        description:
+          type: string
+        startDate:
+          type: string
+        endDate:
+          type: string
+          nullable: true
+        venue:
+          type: string
+        entryFee:
+          type: number
+          nullable: true
+        maxAttendees:
+          type: integer
+          nullable: true
+        tags:
+          type: array
+          items:
+            type: string
+      required: [title, type, description, startDate, venue]
+
+    # ─── ANNOUNCEMENT ─────────────────────────────────────────────────────────
+    Announcement:
+      type: object
+      properties:
+        id:
+          type: string
+        authorId:
+          type: string
+        authorName:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        category:
+          type: string
+        targetArea:
+          type: array
+          items:
+            type: string
+        isPinned:
+          type: boolean
+        expiresAt:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required: [id, authorId, authorName, title, content, category, targetArea, isPinned, createdAt]
+
+    AnnouncementListResponse:
+      type: object
+      properties:
+        announcements:
+          type: array
+          items:
+            $ref: "#/components/schemas/Announcement"
+        total:
+          type: integer
+      required: [announcements, total]
+
+    CreateAnnouncementBody:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        category:
+          type: string
+        targetArea:
+          type: array
+          items:
+            type: string
+        expiresAt:
+          type: string
+          nullable: true
+      required: [title, content, category, targetArea]
+
+    # ─── REVIEW ───────────────────────────────────────────────────────────────
+    Review:
+      type: object
+      properties:
+        id:
+          type: string
+        fromUserId:
+          type: string
+        fromUserName:
+          type: string
+        fromUserImage:
+          type: string
+          nullable: true
+        toUserId:
+          type: string
+        referenceType:
+          type: string
+        referenceId:
+          type: string
+        rating:
+          type: integer
+        title:
+          type: string
+          nullable: true
+        comment:
+          type: string
+          nullable: true
+        isVerified:
+          type: boolean
+        createdAt:
+          type: string
+      required: [id, fromUserId, fromUserName, toUserId, referenceType, referenceId, rating, isVerified, createdAt]
+
+    ReviewListResponse:
+      type: object
+      properties:
+        reviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/Review"
+        total:
+          type: integer
+        averageRating:
+          type: number
+      required: [reviews, total, averageRating]
+
+    CreateReviewBody:
+      type: object
+      properties:
+        toUserId:
+          type: string
+        referenceType:
+          type: string
+        referenceId:
+          type: string
+        rating:
+          type: integer
+        title:
+          type: string
+          nullable: true
+        comment:
+          type: string
+          nullable: true
+      required: [toUserId, referenceType, referenceId, rating]
+
+    # ─── DASHBOARD ────────────────────────────────────────────────────────────
+    DashboardSummary:
+      type: object
+      properties:
+        totalJobs:
+          type: integer
+        totalBusinesses:
+          type: integer
+        totalProducts:
+          type: integer
+        totalServices:
+          type: integer
+        totalProperties:
+          type: integer
+        totalEvents:
+          type: integer
+        totalUsers:
+          type: integer
+        urgentJobsCount:
+          type: integer
+        openJobsCount:
+          type: integer
+      required: [totalJobs, totalBusinesses, totalProducts, totalServices, totalProperties, totalEvents, totalUsers, urgentJobsCount, openJobsCount]
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        createdAt:
+          type: string
+        actorName:
+          type: string
+      required: [id, type, title, description, createdAt, actorName]
+
+    RecentActivityResponse:
+      type: object
+      properties:
+        activities:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityItem"
+      required: [activities]
+
+    CategoryCount:
+      type: object
+      properties:
+        category:
+          type: string
+        count:
+          type: integer
+        module:
+          type: string
+      required: [category, count, module]
+
+    CategoryCountsResponse:
+      type: object
+      properties:
+        jobCategories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryCount"
+        businessCategories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryCount"
+        serviceCategories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryCount"
+      required: [jobCategories, businessCategories, serviceCategories]

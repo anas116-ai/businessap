@@ -1,0 +1,1566 @@
+# 🚀 Complete Business Ecosystem Platform - Master Prompt
+
+## Project Vision Statement
+
+> **"LocalConnect Pro"** - A comprehensive hyper-local business ecosystem platform that connects every type of business, service provider, worker, student, freelancer, and consumer in one unified marketplace — starting from a single town/city and scaling across India.
+
+---
+
+## 📋 MASTER DEVELOPMENT PROMPT
+
+---
+
+### 🎯 PLATFORM OVERVIEW
+
+Build a **full-stack hyper-local business ecosystem platform** using **Next.js 14+ (App Router)**, **Supabase (PostgreSQL + Auth + Storage + Realtime)**, **Prisma ORM**, and **TypeScript**. This platform is not just a job board — it is a **complete digital economy** for local communities covering:
+
+- Local Job Marketplace (Part-time, Full-time, Daily wage, Hourly)
+- Local Business Directory & E-commerce
+- Service Booking System
+- Freelancer Marketplace
+- Product Buying & Selling (Local Marketplace)
+- Food & Grocery Ordering (Local Shops)
+- Home Services Booking
+- Rental & Lease Listings
+- Educational Services & Tutoring
+- Event Management & Staffing
+- Emergency Services Connect
+- Real Estate & PG/Hostel Listings
+- Vehicle & Transport Services
+- Community Forum & Announcements
+
+---
+
+## 🏗️ PHASE 1 — DATABASE ARCHITECTURE (Prisma Schema)
+
+### Complete Database Schema Design
+
+---
+
+#### 👤 1. USERS & AUTHENTICATION
+
+```prisma
+model User {
+  id                String            @id @default(cuid())
+  full_name         String
+  phone_number      String            @unique
+  email             String?           @unique
+  profile_image     String?
+  date_of_birth     DateTime?
+  gender            Gender?
+  aadhaar_verified  Boolean           @default(false)
+  is_active         Boolean           @default(true)
+  created_at        DateTime          @default(now())
+  updated_at        DateTime          @updatedAt
+
+  // User Roles (One user can have multiple roles)
+  roles             UserRole[]
+
+  // Location
+  location          UserLocation?
+
+  // Profiles based on role
+  worker_profile    WorkerProfile?
+  employer_profile  EmployerProfile?
+  business_profile  BusinessProfile?
+  freelancer_profile FreelancerProfile?
+
+  // Relations
+  jobs_posted       Job[]
+  applications      Application[]
+  services_posted   Service[]
+  bookings_made     Booking[]
+  products_listed   Product[]
+  orders_placed     Order[]
+  reviews_given     Review[]
+  reviews_received  Review[]          @relation("ReviewReceiver")
+  notifications     Notification[]
+  messages_sent     Message[]         @relation("MessageSender")
+  messages_received Message[]         @relation("MessageReceiver")
+  wallet            Wallet?
+  reports_filed     Report[]
+
+  @@map("users")
+}
+
+model UserRole {
+  id        String   @id @default(cuid())
+  user_id   String
+  role      RoleType
+  is_primary Boolean @default(false)
+  user      User     @relation(fields: [user_id], references: [id])
+
+  @@unique([user_id, role])
+  @@map("user_roles")
+}
+
+model UserLocation {
+  id           String  @id @default(cuid())
+  user_id      String  @unique
+  address_line String?
+  village      String?
+  mandal       String?
+  district     String
+  state        String
+  pincode      String
+  latitude     Float?
+  longitude    Float?
+  user         User    @relation(fields: [user_id], references: [id])
+
+  @@map("user_locations")
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum RoleType {
+  WORKER          // Daily wage / Part-time worker
+  STUDENT_WORKER  // Students looking for part-time
+  EMPLOYER        // Shops / Hotels / Companies
+  BUSINESS_OWNER  // Full business with products/services
+  FREELANCER      // Skilled freelancers
+  SERVICE_PROVIDER // Plumber, Electrician, etc.
+  CUSTOMER        // Regular buyer/consumer
+  ADMIN           // Platform admin
+  MODERATOR       // Content moderator
+}
+```
+
+---
+
+#### 💼 2. PROFILES TABLE
+
+```prisma
+model WorkerProfile {
+  id               String   @id @default(cuid())
+  user_id          String   @unique
+  skills           String[] // ["Catering", "Marble work", "Cleaning"]
+  experience_years Int      @default(0)
+  is_available     Boolean  @default(true)
+  availability_type AvailabilityType
+  work_timings     String?  // "6 PM - 10 PM" or "Flexible"
+  expected_pay     Float?
+  pay_type         PayType
+  bio              String?
+  id_proof_url     String?
+  is_verified      Boolean  @default(false)
+  total_jobs_done  Int      @default(0)
+  rating           Float    @default(0.0)
+  user             User     @relation(fields: [user_id], references: [id])
+
+  @@map("worker_profiles")
+}
+
+model EmployerProfile {
+  id              String  @id @default(cuid())
+  user_id         String  @unique
+  business_name   String
+  business_type   String  // "Hotel", "Medical Shop", "Construction"
+  gst_number      String?
+  is_verified     Boolean @default(false)
+  total_hired     Int     @default(0)
+  rating          Float   @default(0.0)
+  user            User    @relation(fields: [user_id], references: [id])
+
+  @@map("employer_profiles")
+}
+
+model BusinessProfile {
+  id                  String    @id @default(cuid())
+  user_id             String    @unique
+  business_name       String
+  business_category   BusinessCategory
+  sub_category        String?
+  description         String?
+  logo_url            String?
+  cover_image_url     String?
+  gst_number          String?
+  license_number      String?
+  established_year    Int?
+  website_url         String?
+  social_media        Json?     // {"instagram": "", "facebook": ""}
+  is_verified         Boolean   @default(false)
+  is_open             Boolean   @default(true)
+  open_time           String?   // "9:00 AM"
+  close_time          String?   // "10:00 PM"
+  open_days           String[]  // ["Monday", "Tuesday"]
+  rating              Float     @default(0.0)
+  total_reviews       Int       @default(0)
+  user                User      @relation(fields: [user_id], references: [id])
+  products            Product[]
+  services            Service[]
+
+  @@map("business_profiles")
+}
+
+model FreelancerProfile {
+  id              String   @id @default(cuid())
+  user_id         String   @unique
+  title           String   // "Web Designer", "Photographer"
+  skills          String[]
+  portfolio_urls  String[]
+  hourly_rate     Float?
+  is_available    Boolean  @default(true)
+  bio             String?
+  is_verified     Boolean  @default(false)
+  rating          Float    @default(0.0)
+  user            User     @relation(fields: [user_id], references: [id])
+
+  @@map("freelancer_profiles")
+}
+
+enum AvailabilityType {
+  FULL_TIME
+  PART_TIME
+  HOURLY
+  DAILY
+  WEEKENDS_ONLY
+  EVENINGS_ONLY
+  FLEXIBLE
+}
+
+enum PayType {
+  PER_HOUR
+  PER_DAY
+  PER_WEEK
+  PER_MONTH
+  PER_PROJECT
+  NEGOTIABLE
+}
+
+enum BusinessCategory {
+  FOOD_AND_RESTAURANT
+  GROCERY_AND_SUPERMARKET
+  MEDICAL_AND_PHARMACY
+  HARDWARE_AND_CONSTRUCTION
+  CLOTHING_AND_FASHION
+  ELECTRONICS
+  EDUCATION_AND_COACHING
+  BEAUTY_AND_SALON
+  AUTOMOBILE
+  REAL_ESTATE
+  AGRICULTURE
+  TRANSPORT_AND_LOGISTICS
+  HOTEL_AND_LODGING
+  GYM_AND_FITNESS
+  EVENTS_AND_ENTERTAINMENT
+  PRINTING_AND_STATIONERY
+  JEWELLERY
+  FURNITURE
+  PETROL_AND_FUEL
+  HOME_SERVICES
+  PROFESSIONAL_SERVICES
+  VETERINARY
+  RELIGIOUS_SERVICES
+  GOVERNMENT_SERVICES
+  OTHER
+}
+```
+
+---
+
+#### 💼 3. JOBS MARKETPLACE
+
+```prisma
+model Job {
+  id                  String        @id @default(cuid())
+  employer_id         String
+  title               String
+  category            JobCategory
+  sub_category        String?
+  description         String
+  requirements        String[]
+  timings             String        // "6 PM - 10 PM"
+  duration            String?       // "3 months", "1 week"
+  pay_amount          Float
+  pay_type            PayType
+  total_positions     Int           @default(1)
+  filled_positions    Int           @default(0)
+  gender_preference   String?       // "Any", "Male", "Female"
+  age_preference      String?       // "18-30"
+  skills_required     String[]
+  is_urgent           Boolean       @default(false)
+  status              JobStatus     @default(OPEN)
+  location_address    String
+  latitude            Float?
+  longitude           Float?
+  work_type           WorkType
+  posted_at           DateTime      @default(now())
+  expires_at          DateTime?
+  updated_at          DateTime      @updatedAt
+
+  // Relations
+  employer            User          @relation(fields: [employer_id], references: [id])
+  applications        Application[]
+  saved_by            SavedJob[]
+
+  @@map("jobs")
+}
+
+model Application {
+  id           String            @id @default(cuid())
+  job_id       String
+  worker_id    String
+  cover_note   String?
+  applied_at   DateTime          @default(now())
+  status       ApplicationStatus @default(PENDING)
+  viewed_at    DateTime?
+  responded_at DateTime?
+
+  job          Job               @relation(fields: [job_id], references: [id])
+  worker       User              @relation(fields: [worker_id], references: [id])
+
+  @@unique([job_id, worker_id])
+  @@map("applications")
+}
+
+model SavedJob {
+  id       String @id @default(cuid())
+  user_id  String
+  job_id   String
+  saved_at DateTime @default(now())
+
+  job      Job    @relation(fields: [job_id], references: [id])
+
+  @@unique([user_id, job_id])
+  @@map("saved_jobs")
+}
+
+enum JobCategory {
+  CATERING_AND_EVENTS
+  HOTEL_AND_RESTAURANT
+  MEDICAL_AND_PHARMACY
+  CONSTRUCTION_AND_LABOUR
+  CLEANING_AND_HOUSEKEEPING
+  DELIVERY_AND_LOGISTICS
+  RETAIL_AND_SALES
+  SECURITY_AND_GUARD
+  DRIVING
+  TEACHING_AND_TUTORING
+  DATA_ENTRY_AND_COMPUTER
+  AGRICULTURE_WORK
+  FACTORY_WORK
+  TAILORING
+  BEAUTY_AND_PARLOUR
+  ELECTRICIAN_AND_PLUMBER
+  MECHANIC
+  PHOTOGRAPHY
+  PART_TIME_STUDENT_JOBS
+  INTERNSHIP
+  OTHER
+}
+
+enum JobStatus {
+  OPEN
+  PAUSED
+  CLOSED
+  COMPLETED
+  EXPIRED
+}
+
+enum WorkType {
+  ON_SITE
+  REMOTE
+  HYBRID
+  FIELD_WORK
+}
+
+enum ApplicationStatus {
+  PENDING
+  VIEWED
+  SHORTLISTED
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+}
+```
+
+---
+
+#### 🛍️ 4. PRODUCTS & E-COMMERCE
+
+```prisma
+model Product {
+  id               String          @id @default(cuid())
+  seller_id        String
+  business_id      String?
+  name             String
+  description      String
+  category         ProductCategory
+  sub_category     String?
+  price            Float
+  discount_price   Float?
+  quantity_available Int           @default(0)
+  unit             String?         // "kg", "litre", "piece"
+  images           String[]
+  is_available     Boolean         @default(true)
+  is_negotiable    Boolean         @default(false)
+  condition        ProductCondition @default(NEW)
+  brand            String?
+  tags             String[]
+  location         String?
+  latitude         Float?
+  longitude        Float?
+  views_count      Int             @default(0)
+  created_at       DateTime        @default(now())
+  updated_at       DateTime        @updatedAt
+
+  seller           User            @relation(fields: [seller_id], references: [id])
+  business         BusinessProfile? @relation(fields: [business_id], references: [id])
+  order_items      OrderItem[]
+  reviews          Review[]        @relation("ProductReviews")
+  saved_by         SavedProduct[]
+
+  @@map("products")
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  customer_id     String
+  total_amount    Float
+  discount_amount Float       @default(0)
+  final_amount    Float
+  payment_status  PaymentStatus @default(PENDING)
+  payment_method  PaymentMethod?
+  order_status    OrderStatus @default(PLACED)
+  delivery_type   DeliveryType
+  delivery_address String?
+  notes           String?
+  created_at      DateTime    @default(now())
+  updated_at      DateTime    @updatedAt
+
+  customer        User        @relation(fields: [customer_id], references: [id])
+  items           OrderItem[]
+  payment         Payment?
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id         String  @id @default(cuid())
+  order_id   String
+  product_id String
+  quantity   Int
+  price      Float
+  total      Float
+
+  order      Order   @relation(fields: [order_id], references: [id])
+  product    Product @relation(fields: [product_id], references: [id])
+
+  @@map("order_items")
+}
+
+model SavedProduct {
+  id         String   @id @default(cuid())
+  user_id    String
+  product_id String
+  saved_at   DateTime @default(now())
+
+  product    Product  @relation(fields: [product_id], references: [id])
+
+  @@unique([user_id, product_id])
+  @@map("saved_products")
+}
+
+enum ProductCategory {
+  GROCERY_AND_VEGETABLES
+  FRUITS
+  DAIRY_AND_EGGS
+  MEAT_AND_FISH
+  CLOTHING_AND_APPAREL
+  ELECTRONICS_AND_GADGETS
+  FURNITURE
+  BOOKS_AND_STATIONERY
+  MEDICINES
+  AGRICULTURAL_PRODUCTS
+  SEEDS_AND_FERTILIZERS
+  TOOLS_AND_HARDWARE
+  BEAUTY_PRODUCTS
+  TOYS_AND_KIDS
+  SPORTS
+  VEHICLES_PARTS
+  SECOND_HAND_GOODS
+  OTHER
+}
+
+enum ProductCondition {
+  NEW
+  LIKE_NEW
+  GOOD
+  USED
+  REFURBISHED
+}
+
+enum OrderStatus {
+  PLACED
+  CONFIRMED
+  PREPARING
+  READY
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+  RETURNED
+}
+
+enum DeliveryType {
+  HOME_DELIVERY
+  SELF_PICKUP
+  BOTH
+}
+```
+
+---
+
+#### 🔧 5. SERVICES MARKETPLACE
+
+```prisma
+model Service {
+  id               String          @id @default(cuid())
+  provider_id      String
+  business_id      String?
+  title            String
+  category         ServiceCategory
+  description      String
+  price            Float?
+  price_type       PayType
+  duration         String?         // "2 hours", "1 day"
+  includes         String[]
+  images           String[]
+  is_available     Boolean         @default(true)
+  location_type    LocationType
+  service_area     String[]        // ["Narasaraopet", "Guntur"]
+  rating           Float           @default(0.0)
+  total_bookings   Int             @default(0)
+  created_at       DateTime        @default(now())
+
+  provider         User            @relation(fields: [provider_id], references: [id])
+  business         BusinessProfile? @relation(fields: [business_id], references: [id])
+  bookings         Booking[]
+  reviews          Review[]        @relation("ServiceReviews")
+
+  @@map("services")
+}
+
+model Booking {
+  id             String        @id @default(cuid())
+  service_id     String
+  customer_id    String
+  booking_date   DateTime
+  time_slot      String?       // "10:00 AM - 12:00 PM"
+  address        String?
+  notes          String?
+  total_amount   Float?
+  status         BookingStatus @default(PENDING)
+  payment_status PaymentStatus @default(PENDING)
+  created_at     DateTime      @default(now())
+  updated_at     DateTime      @updatedAt
+
+  service        Service       @relation(fields: [service_id], references: [id])
+  customer       User          @relation(fields: [customer_id], references: [id])
+  payment        Payment?      @relation(fields: [id], references: [booking_id])
+
+  @@map("bookings")
+}
+
+enum ServiceCategory {
+  PLUMBING
+  ELECTRICAL
+  CARPENTRY
+  PAINTING
+  CLEANING
+  PEST_CONTROL
+  AC_REPAIR
+  APPLIANCE_REPAIR
+  TUTORING
+  PHOTOGRAPHY
+  CATERING
+  EVENT_DECORATION
+  DRIVING
+  VEHICLE_REPAIR
+  BEAUTY_AND_SALON
+  HEALTH_AND_WELLNESS
+  PET_CARE
+  AGRICULTURE_SERVICES
+  COMPUTER_REPAIR
+  LEGAL_SERVICES
+  ACCOUNTING
+  COURIER
+  OTHER
+}
+
+enum LocationType {
+  AT_HOME         // Service provider comes to customer
+  AT_SHOP         // Customer goes to provider
+  BOTH
+  ONLINE
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  RESCHEDULED
+}
+```
+
+---
+
+#### 🏠 6. REAL ESTATE & RENTALS
+
+```prisma
+model Property {
+  id               String          @id @default(cuid())
+  owner_id         String
+  title            String
+  property_type    PropertyType
+  listing_type     ListingType
+  description      String
+  price            Float
+  is_negotiable    Boolean         @default(false)
+  area_sqft        Float?
+  bedrooms         Int?
+  bathrooms        Int?
+  floor_number     Int?
+  total_floors     Int?
+  furnishing       FurnishingType?
+  parking          Boolean         @default(false)
+  amenities        String[]
+  images           String[]
+  address          String
+  landmark         String?
+  latitude         Float?
+  longitude        Float?
+  available_from   DateTime?
+  status           PropertyStatus  @default(AVAILABLE)
+  views_count      Int             @default(0)
+  created_at       DateTime        @default(now())
+  updated_at       DateTime        @updatedAt
+
+  @@map("properties")
+}
+
+enum PropertyType {
+  HOUSE
+  APARTMENT
+  PG_HOSTEL
+  ROOM
+  SHOP
+  OFFICE
+  WAREHOUSE
+  LAND
+  FARM
+}
+
+enum ListingType {
+  RENT
+  SALE
+  LEASE
+  PG
+}
+
+enum FurnishingType {
+  FULLY_FURNISHED
+  SEMI_FURNISHED
+  UNFURNISHED
+}
+
+enum PropertyStatus {
+  AVAILABLE
+  RENTED
+  SOLD
+  UNAVAILABLE
+}
+```
+
+---
+
+#### 🚗 7. TRANSPORT & VEHICLE SERVICES
+
+```prisma
+model VehicleService {
+  id              String              @id @default(cuid())
+  provider_id     String
+  service_type    VehicleServiceType
+  vehicle_type    String[]            // ["Auto", "Mini truck", "Tempo"]
+  description     String
+  price_per_km    Float?
+  price_fixed     Float?
+  available_areas String[]
+  is_available    Boolean             @default(true)
+  contact_number  String
+  created_at      DateTime            @default(now())
+
+  @@map("vehicle_services")
+}
+
+enum VehicleServiceType {
+  AUTO_RICKSHAW
+  TAXI_CAB
+  GOODS_TRANSPORT
+  BUS_BOOKING
+  BIKE_TAXI
+  AMBULANCE
+  TRACTOR
+  OTHER
+}
+```
+
+---
+
+#### 🎓 8. EDUCATION & COACHING
+
+```prisma
+model EducationService {
+  id              String          @id @default(cuid())
+  tutor_id        String
+  title           String
+  type            EducationType
+  subjects        String[]
+  classes_for     String[]        // ["6th", "7th", "10th", "Degree"]
+  mode            TeachingMode
+  fee_per_month   Float?
+  fee_per_class   Float?
+  location        String?
+  timings         String?
+  max_students    Int?
+  description     String?
+  is_available    Boolean         @default(true)
+  rating          Float           @default(0.0)
+  created_at      DateTime        @default(now())
+
+  @@map("education_services")
+}
+
+enum EducationType {
+  HOME_TUITION
+  COACHING_CENTER
+  ONLINE_CLASS
+  GROUP_TUITION
+  SPOKEN_ENGLISH
+  SKILL_TRAINING
+  COMPUTER_CLASSES
+}
+
+enum TeachingMode {
+  ONLINE
+  OFFLINE
+  HYBRID
+}
+```
+
+---
+
+#### 📢 9. EVENTS & ANNOUNCEMENTS
+
+```prisma
+model Event {
+  id              String      @id @default(cuid())
+  organizer_id    String
+  title           String
+  type            EventType
+  description     String
+  start_date      DateTime
+  end_date        DateTime?
+  venue           String
+  latitude        Float?
+  longitude       Float?
+  entry_fee       Float?
+  max_attendees   Int?
+  images          String[]
+  tags            String[]
+  status          EventStatus @default(UPCOMING)
+  created_at      DateTime    @default(now())
+
+  attendees       EventAttendee[]
+
+  @@map("events")
+}
+
+model EventAttendee {
+  id          String   @id @default(cuid())
+  event_id    String
+  user_id     String
+  joined_at   DateTime @default(now())
+
+  event       Event    @relation(fields: [event_id], references: [id])
+
+  @@unique([event_id, user_id])
+  @@map("event_attendees")
+}
+
+model Announcement {
+  id          String           @id @default(cuid())
+  author_id   String
+  title       String
+  content     String
+  category    AnnouncementType
+  target_area String[]
+  images      String[]
+  is_pinned   Boolean          @default(false)
+  expires_at  DateTime?
+  created_at  DateTime         @default(now())
+
+  @@map("announcements")
+}
+
+enum EventType {
+  JOB_FAIR
+  EXHIBITION
+  CULTURAL
+  SPORTS
+  RELIGIOUS
+  BUSINESS_MEET
+  TRAINING
+  AUCTION
+  OTHER
+}
+
+enum EventStatus {
+  UPCOMING
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+enum AnnouncementType {
+  GENERAL
+  GOVERNMENT
+  EMERGENCY
+  TENDER
+  AUCTION
+  MISSING_PERSON
+  FOUND_ITEM
+  HEALTH_CAMP
+  OTHER
+}
+```
+
+---
+
+#### 💬 10. COMMUNICATION SYSTEM
+
+```prisma
+model Message {
+  id          String      @id @default(cuid())
+  sender_id   String
+  receiver_id String
+  content     String
+  media_url   String?
+  is_read     Boolean     @default(false)
+  sent_at     DateTime    @default(now())
+  read_at     DateTime?
+
+  sender      User        @relation("MessageSender", fields: [sender_id], references: [id])
+  receiver    User        @relation("MessageReceiver", fields: [receiver_id], references: [id])
+
+  @@map("messages")
+}
+
+model Notification {
+  id          String           @id @default(cuid())
+  user_id     String
+  title       String
+  body        String
+  type        NotificationType
+  reference_id String?
+  is_read     Boolean          @default(false)
+  created_at  DateTime         @default(now())
+
+  user        User             @relation(fields: [user_id], references: [id])
+
+  @@map("notifications")
+}
+
+enum NotificationType {
+  JOB_ALERT
+  APPLICATION_UPDATE
+  NEW_MESSAGE
+  BOOKING_UPDATE
+  ORDER_UPDATE
+  PAYMENT_UPDATE
+  REVIEW_RECEIVED
+  ANNOUNCEMENT
+  SYSTEM
+}
+```
+
+---
+
+#### ⭐ 11. REVIEWS, RATINGS & TRUST SYSTEM
+
+```prisma
+model Review {
+  id             String      @id @default(cuid())
+  from_user_id   String
+  to_user_id     String
+  reference_type ReviewType
+  reference_id   String
+  rating         Int         // 1 to 5
+  title          String?
+  comment        String?
+  images         String[]
+  is_verified    Boolean     @default(false)
+  created_at     DateTime    @default(now())
+
+  from_user      User        @relation(fields: [from_user_id], references: [id])
+  to_user        User        @relation("ReviewReceiver", fields: [to_user_id], references: [id])
+  product        Product?    @relation("ProductReviews", fields: [reference_id], references: [id])
+  service        Service?    @relation("ServiceReviews", fields: [reference_id], references: [id])
+
+  @@map("reviews")
+}
+
+model Badge {
+  id          String    @id @default(cuid())
+  user_id     String
+  badge_type  BadgeType
+  earned_at   DateTime  @default(now())
+  issued_by   String?   // "SYSTEM" or admin id
+
+  @@map("badges")
+}
+
+enum ReviewType {
+  JOB
+  PRODUCT
+  SERVICE
+  FREELANCER
+  GENERAL
+}
+
+enum BadgeType {
+  VERIFIED_IDENTITY
+  TRUSTED_SELLER
+  TOP_WORKER
+  PREMIUM_EMPLOYER
+  STAR_FREELANCER
+  COMMUNITY_HERO
+  FAST_RESPONDER
+}
+```
+
+---
+
+#### 💰 12. PAYMENT & WALLET SYSTEM
+
+```prisma
+model Payment {
+  id              String        @id @default(cuid())
+  user_id         String
+  amount          Float
+  type            PaymentType
+  status          PaymentStatus @default(PENDING)
+  method          PaymentMethod?
+  transaction_id  String?       @unique
+  gateway_response Json?
+  order_id        String?       @unique
+  booking_id      String?       @unique
+  created_at      DateTime      @default(now())
+
+  order           Order?        @relation(fields: [order_id], references: [id])
+  booking         Booking?
+
+  @@map("payments")
+}
+
+model Wallet {
+  id             String          @id @default(cuid())
+  user_id        String          @unique
+  balance        Float           @default(0)
+  total_earned   Float           @default(0)
+  total_spent    Float           @default(0)
+  updated_at     DateTime        @updatedAt
+
+  user           User            @relation(fields: [user_id], references: [id])
+  transactions   WalletTransaction[]
+
+  @@map("wallets")
+}
+
+model WalletTransaction {
+  id          String              @id @default(cuid())
+  wallet_id   String
+  amount      Float
+  type        TransactionType
+  description String?
+  created_at  DateTime            @default(now())
+
+  wallet      Wallet              @relation(fields: [wallet_id], references: [id])
+
+  @@map("wallet_transactions")
+}
+
+enum PaymentType {
+  ORDER_PAYMENT
+  BOOKING_PAYMENT
+  SUBSCRIPTION
+  WITHDRAWAL
+  REFUND
+  WALLET_TOPUP
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  UPI
+  CARD
+  NET_BANKING
+  WALLET
+  CASH
+  COD
+}
+
+enum TransactionType {
+  CREDIT
+  DEBIT
+}
+```
+
+---
+
+#### 🚨 13. REPORT & SAFETY SYSTEM
+
+```prisma
+model Report {
+  id              String       @id @default(cuid())
+  reporter_id     String
+  reference_type  ReportType
+  reference_id    String
+  reason          String
+  description     String?
+  status          ReportStatus @default(PENDING)
+  action_taken    String?
+  created_at      DateTime     @default(now())
+  resolved_at     DateTime?
+
+  reporter        User         @relation(fields: [reporter_id], references: [id])
+
+  @@map("reports")
+}
+
+enum ReportType {
+  USER
+  JOB
+  PRODUCT
+  SERVICE
+  REVIEW
+  MESSAGE
+}
+
+enum ReportStatus {
+  PENDING
+  UNDER_REVIEW
+  ACTION_TAKEN
+  DISMISSED
+}
+```
+
+---
+
+## 🏗️ PHASE 2 — TECH STACK & ARCHITECTURE
+
+### Complete Technology Stack
+
+```
+FRONTEND:
+├── Next.js 14+ (App Router)
+├── TypeScript
+├── Tailwind CSS + shadcn/ui
+├── Zustand (State Management)
+├── React Hook Form + Zod (Validation)
+├── Tanstack Query (Data Fetching)
+├── Mapbox / Google Maps API
+└── Socket.io (Real-time Chat)
+
+BACKEND:
+├── Next.js API Routes
+├── Prisma ORM
+├── Supabase (PostgreSQL + Auth + Storage + Realtime)
+├── Redis (Caching + Sessions)
+└── BullMQ (Background Jobs)
+
+AUTHENTICATION:
+├── Supabase Auth (OTP/Phone)
+├── NextAuth.js
+└── JWT Tokens
+
+STORAGE:
+├── Supabase Storage (Images/Files)
+└── Cloudinary (Image optimization)
+
+NOTIFICATIONS:
+├── Firebase Cloud Messaging (Push)
+├── Twilio (SMS/WhatsApp OTP)
+└── Resend (Email)
+
+PAYMENTS:
+├── Razorpay (Primary)
+└── Stripe (Optional)
+
+MAPS & LOCATION:
+├── Google Maps API
+├── Mapbox GL
+└── OpenStreetMap (Free option)
+
+DEVOPS:
+├── Vercel (Deployment)
+├── GitHub Actions (CI/CD)
+└── Sentry (Error Monitoring)
+```
+
+---
+
+## 🏗️ PHASE 3 — PROJECT FOLDER STRUCTURE
+
+```
+localconnect-pro/
+├── app/
+│   ├── (auth)/
+│   │   ├── login/page.tsx
+│   │   ├── register/page.tsx
+│   │   └── verify-otp/page.tsx
+│   │
+│   ├── (dashboard)/
+│   │   ├── layout.tsx
+│   │   ├── home/page.tsx
+│   │   ├── jobs/
+│   │   │   ├── page.tsx
+│   │   │   ├── [id]/page.tsx
+│   │   │   └── post/page.tsx
+│   │   ├── products/
+│   │   │   ├── page.tsx
+│   │   │   ├── [id]/page.tsx
+│   │   │   └── sell/page.tsx
+│   │   ├── services/
+│   │   │   ├── page.tsx
+│   │   │   └── [id]/page.tsx
+│   │   ├── businesses/
+│   │   │   ├── page.tsx
+│   │   │   └── [id]/page.tsx
+│   │   ├── properties/
+│   │   │   ├── page.tsx
+│   │   │   └── [id]/page.tsx
+│   │   ├── events/
+│   │   │   └── page.tsx
+│   │   ├── education/
+│   │   │   └── page.tsx
+│   │   ├── transport/
+│   │   │   └── page.tsx
+│   │   ├── messages/
+│   │   │   └── page.tsx
+│   │   ├── notifications/
+│   │   │   └── page.tsx
+│   │   ├── orders/
+│   │   │   └── page.tsx
+│   │   ├── bookings/
+│   │   │   └── page.tsx
+│   │   ├── wallet/
+│   │   │   └── page.tsx
+│   │   └── profile/
+│   │       ├── page.tsx
+│   │       └── edit/page.tsx
+│   │
+│   ├── admin/
+│   │   ├── layout.tsx
+│   │   ├── dashboard/page.tsx
+│   │   ├── users/page.tsx
+│   │   ├── jobs/page.tsx
+│   │   ├── reports/page.tsx
+│   │   └── analytics/page.tsx
+│   │
+│   └── api/
+│       ├── auth/[...nextauth]/route.ts
+│       ├── users/route.ts
+│       ├── jobs/route.ts
+│       ├── applications/route.ts
+│       ├── products/route.ts
+│       ├── orders/route.ts
+│       ├── services/route.ts
+│       ├── bookings/route.ts
+│       ├── properties/route.ts
+│       ├── reviews/route.ts
+│       ├── messages/route.ts
+│       ├── notifications/route.ts
+│       ├── payments/route.ts
+│       └── reports/route.ts
+│
+├── components/
+│   ├── ui/              # shadcn components
+│   ├── shared/
+│   │   ├── Navbar.tsx
+│   │   ├── Sidebar.tsx
+│   │   ├── Footer.tsx
+│   │   ├── SearchBar.tsx
+│   │   ├── LocationPicker.tsx
+│   │   ├── ImageUpload.tsx
+│   │   ├── StarRating.tsx
+│   │   └── MapView.tsx
+│   ├── jobs/
+│   │   ├── JobCard.tsx
+│   │   ├── JobFilter.tsx
+│   │   ├── JobForm.tsx
+│   │   └── ApplicationCard.tsx
+│   ├── products/
+│   │   ├── ProductCard.tsx
+│   │   ├── ProductFilter.tsx
+│   │   └── CartDrawer.tsx
+│   ├── services/
+│   │   ├── ServiceCard.tsx
+│   │   └── BookingForm.tsx
+│   └── business/
+│       ├── BusinessCard.tsx
+│       └── BusinessProfile.tsx
+│
+├── lib/
+│   ├── prisma.ts
+│   ├── supabase.ts
+│   ├── auth.ts
+│   ├── utils.ts
+│   ├── validations/
+│   │   ├── job.schema.ts
+│   │   ├── product.schema.ts
+│   │   └── user.schema.ts
+│   └── helpers/
+│       ├── distance.ts
+│       ├── notifications.ts
+│       └── payments.ts
+│
+├── hooks/
+│   ├── useAuth.ts
+│   ├── useLocation.ts
+│   ├── useJobs.ts
+│   ├── useProducts.ts
+│   └── useChat.ts
+│
+├── store/
+│   ├── authStore.ts
+│   ├── locationStore.ts
+│   └── cartStore.ts
+│
+├── prisma/
+│   ├── schema.prisma
+│   └── seed.ts
+│
+├── public/
+│   └── assets/
+│
+├── .env.local
+├── next.config.js
+├── tailwind.config.ts
+└── package.json
+```
+
+---
+
+## 🏗️ PHASE 4 — DEVELOPMENT ROADMAP
+
+### Sprint Planning (Week by Week)
+
+```
+WEEK 1-2: Foundation Setup
+├── Project initialization (Next.js + TypeScript + Tailwind)
+├── Supabase project setup
+├── Prisma schema implementation
+├── Database migrations
+├── Authentication (OTP Login)
+├── Basic User Registration
+└── Profile Creation Flow
+
+WEEK 3-4: Core Job Marketplace
+├── Job Posting (Employer)
+├── Job Feed (Worker/Student)
+├── Category & Location Filters
+├── Job Application System
+├── Application Management
+└── Basic Notifications
+
+WEEK 5-6: Business Directory
+├── Business Registration
+├── Business Profile Pages
+├── Business Search & Filter
+├── Location-based Discovery
+└── Business Reviews
+
+WEEK 7-8: Products & E-commerce
+├── Product Listing
+├── Product Search & Filter
+├── Cart System
+├── Order Management
+├── Basic Payment Integration
+└── Order Tracking
+
+WEEK 9-10: Services Marketplace
+├── Service Listing
+├── Service Booking System
+├── Booking Calendar
+├── Service Provider Dashboard
+└── Booking Notifications
+
+WEEK 11-12: Additional Modules
+├── Real Estate Listings
+├── Transport Services
+├── Education Services
+├── Events & Announcements
+└── Emergency Contacts
+
+WEEK 13-14: Communication
+├── Real-time Chat (Socket.io)
+├── Push Notifications (FCM)
+├── WhatsApp Integration
+└── SMS Notifications
+
+WEEK 15-16: Trust & Safety
+├── Review & Rating System
+├── Badge System
+├── Report & Moderation
+├── User Verification
+└── Admin Dashboard
+
+WEEK 17-18: Payments & Wallet
+├── Razorpay Integration
+├── Wallet System
+├── Transaction History
+└── Withdrawal System
+
+WEEK 19-20: Optimization & Launch
+├── Performance Optimization
+├── SEO Implementation
+├── PWA Setup
+├── Mobile Responsive Testing
+├── Bug Fixes
+└── Production Deployment
+```
+
+---
+
+## 🏗️ PHASE 5 — KEY API ROUTES
+
+### Sample API Structure
+
+```typescript
+// ✅ Jobs APIs
+GET    /api/jobs                    // Get all jobs (with filters)
+POST   /api/jobs                    // Post new job
+GET    /api/jobs/:id                // Get single job
+PUT    /api/jobs/:id                // Update job
+DELETE /api/jobs/:id                // Delete job
+POST   /api/jobs/:id/apply          // Apply to job
+GET    /api/jobs/:id/applications   // Get applications
+
+// ✅ Products APIs
+GET    /api/products                // Get all products
+POST   /api/products                // Add product
+GET    /api/products/:id            // Single product
+PUT    /api/products/:id            // Update product
+
+// ✅ Services APIs
+GET    /api/services                // All services
+POST   /api/services                // Add service
+POST   /api/services/:id/book       // Book service
+
+// ✅ Orders APIs
+POST   /api/orders                  // Place order
+GET    /api/orders                  // My orders
+PUT    /api/orders/:id/status       // Update status
+
+// ✅ Payments
+POST   /api/payments/create         // Create payment order
+POST   /api/payments/verify         // Verify payment
+
+// ✅ Messages
+GET    /api/messages/:userId        // Get conversation
+POST   /api/messages                // Send message
+
+// ✅ Reviews
+POST   /api/reviews                 // Add review
+GET    /api/reviews/:userId         // User reviews
+```
+
+---
+
+## 🏗️ PHASE 6 — ENVIRONMENT VARIABLES
+
+```env
+# Database
+DATABASE_URL="postgresql://..."
+DIRECT_URL="postgresql://..."
+
+# Supabase
+NEXT_PUBLIC_SUPABASE_URL=""
+NEXT_PUBLIC_SUPABASE_ANON_KEY=""
+SUPABASE_SERVICE_ROLE_KEY=""
+
+# NextAuth
+NEXTAUTH_SECRET=""
+NEXTAUTH_URL="http://localhost:3000"
+
+# Twilio (OTP)
+TWILIO_ACCOUNT_SID=""
+TWILIO_AUTH_TOKEN=""
+TWILIO_PHONE_NUMBER=""
+
+# Google Maps
+NEXT_PUBLIC_GOOGLE_MAPS_KEY=""
+
+# Firebase (Push Notifications)
+FIREBASE_PROJECT_ID=""
+FIREBASE_PRIVATE_KEY=""
+FIREBASE_CLIENT_EMAIL=""
+NEXT_PUBLIC_FIREBASE_CONFIG=""
+
+# Razorpay
+RAZORPAY_KEY_ID=""
+RAZORPAY_KEY_SECRET=""
+
+# Cloudinary
+CLOUDINARY_CLOUD_NAME=""
+CLOUDINARY_API_KEY=""
+CLOUDINARY_API_SECRET=""
+
+# Redis
+REDIS_URL=""
+
+# Email (Resend)
+RESEND_API_KEY=""
+```
+
+---
+
+## 🏗️ PHASE 7 — MONETIZATION STRATEGY
+
+```
+REVENUE STREAMS:
+
+1. 💎 PREMIUM LISTINGS
+   ├── Featured Job Posts — ₹99/post
+   ├── Featured Product/Business — ₹199/month
+   └── Top Search Placement — ₹299/month
+
+2. 📦 SUBSCRIPTION PLANS
+   ├── Worker PRO — ₹49/month (Priority applications)
+   ├── Business BASIC — ₹199/month (10 job posts)
+   ├── Business PRO — ₹499/month (Unlimited + Analytics)
+   └── Enterprise — Custom pricing
+
+3. 💳 TRANSACTION COMMISSION
+   ├── Product Sales — 2-5% per transaction
+   ├── Service Bookings — 3-8% per booking
+   └── Job Placements — ₹50-200 per successful hire
+
+4. 📢 ADVERTISEMENTS
+   ├── Banner Ads (Local businesses)
+   └── Sponsored Listings
+
+5. ✅ VERIFICATION FEES
+   ├── Business Verification — ₹299 one-time
+   └── Worker ID Verification — Free/₹49
+```
+
+---
+
+## 🏗️ PHASE 8 — SPECIAL FEATURES TO IMPLEMENT
+
+```
+🌟 UNIQUE FEATURES:
+
+1. 📍 HYPER-LOCAL RADIUS FILTER
+   → Show jobs/services within 5km, 10km, 20km
+
+2. 🔔 SMART JOB ALERTS
+   → Based on skills, location, preferred timing
+
+3. 📱 WHATSAPP INTEGRATION
+   → One-click employer-worker connection
+
+4. 🏅 TRUST BADGE SYSTEM
+   → Verified Student, Verified Business, Top Worker
+
+5. 📊 EMPLOYER DASHBOARD
+   → Analytics, applicant management, hiring history
+
+6. 🗺️ MAP-BASED JOB/SERVICE DISCOVERY
+   → See nearby opportunities on map
+
+7. 👥 REFERRAL SYSTEM
+   → Earn credits by referring workers/employers
+
+8. 📋 DIGITAL WORK CONTRACT
+   → Simple agreement between worker & employer
+
+9. 🆘 EMERGENCY SERVICES BOARD
+   → Plumber needed NOW, Doctor contact, etc.
+
+10. 🏘️ COMMUNITY FORUM
+    → Local discussions, announcements, news
+```
+
+---
+
+## ✅ IMPLEMENTATION CHECKLIST
+
+```
+SETUP PHASE:
+□ Next.js 14 project create
+□ TypeScript configure
+□ Tailwind + shadcn/ui setup
+□ Supabase project create
+□ Prisma schema write
+□ Database migrate
+□ Environment variables set
+
+AUTHENTICATION:
+□ Phone OTP login
+□ User registration with role selection
+□ Profile completion flow
+□ Session management
+
+CORE FEATURES:
+□ Job posting & management
+□ Job search & filter
+□ Application system
+□ Business directory
+□ Product marketplace
+□ Service booking
+□ Real estate listings
+□ Transport services
+□ Education services
+
+COMMUNICATION:
+□ In-app messaging
+□ Push notifications
+□ SMS alerts
+□ Email notifications
+
+PAYMENTS:
+□ Razorpay integration
+□ Wallet system
+□ Transaction history
+
+TRUST & SAFETY:
+□ Review system
+□ Badge system
+□ Report system
+□ Admin moderation panel
+
+LAUNCH:
+□ PWA setup
+□ SEO optimization
+□ Performance testing
+□ Production deployment
+□ Analytics setup
+```
+
+---
+
+> **🎯 Final Note:** This platform starts as **"LocalConnect Pro - Narasaraopeta"** and scales to **every town in India**. The database is designed to handle **all business types**, **all service categories**, and **all worker types** — making it a **complete digital economy platform** for local communities. Start with **MVP (Jobs + Business Directory)**, then add modules one by one.
