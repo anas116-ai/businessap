@@ -5,8 +5,9 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { JOB_CATEGORY_LABELS, BUSINESS_CATEGORY_LABELS, SERVICE_CATEGORY_LABELS, label } from "@/lib/categoryLabels";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
+import logoUrl from "@assets/logo.png";
 
-const CHART_COLORS = ["#F97316", "#3B82F6", "#F59E0B", "#10B981", "#8B5CF6", "#EC4899", "#06B6D4", "#EF4444"];
+const CHART_COLORS = ["#2EA3F2", "#3178EF", "#9900FF", "#F59E0B", "#10B981", "#EC4899", "#06B6D4", "#EF4444"];
 
 const QUICK_ACTIONS = [
   { label: "Post a Job", href: "/jobs/post", icon: Briefcase, color: "from-blue-500 to-indigo-600", glow: "hover:shadow-blue-500/20" },
@@ -18,7 +19,19 @@ const QUICK_ACTIONS = [
 ];
 
 function StatCard({ label, value, icon: Icon, color, bg, glow, link }: { label: string; value: number; icon: React.ComponentType<{ className?: string }>; color: string; bg: string; glow: string; link: string; }) {
-  return <Link href={link}><div className={cn("group relative bg-card border border-border/80 rounded-2xl p-5 cursor-pointer card-hover overflow-hidden shadow-sm", glow)}><div className={cn("absolute top-0 right-0 w-24 h-24 rounded-full -mr-8 -mt-8 opacity-25 blur-2xl transition-all duration-300 group-hover:opacity-40 group-hover:scale-125", bg)} /><div className={cn("w-10 h-10 rounded-xl flex items-center justify-center mb-4 shadow-sm", bg)}><Icon className={cn("h-5 w-5", color)} /></div><div className="text-3xl font-display font-bold tracking-tight">{value.toLocaleString("en-IN")}</div><div className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mt-1">{label}</div><ArrowRight className={cn("absolute bottom-4 right-4 h-4 w-4 opacity-0 group-hover:opacity-100 transition-all group-hover:translate-x-0.5", color)} /></div></Link>;
+  return (
+    <Link href={link}>
+      <div className={cn("group relative overflow-hidden rounded-2xl border border-border/80 bg-card p-5 shadow-sm cursor-pointer card-hover", glow)}>
+        <div className={cn("absolute right-0 top-0 h-24 w-24 -mr-8 -mt-8 rounded-full blur-2xl opacity-30 transition-all duration-300 group-hover:opacity-50 group-hover:scale-125", bg)} />
+        <div className={cn("relative mb-4 flex h-11 w-11 items-center justify-center rounded-xl", bg)}>
+          <Icon className={cn("h-5 w-5", color)} />
+        </div>
+        <div className="relative text-3xl font-display font-black tracking-tight">{value.toLocaleString("en-IN")}</div>
+        <div className="relative mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">{label}</div>
+        <ArrowRight className={cn("absolute bottom-4 right-4 h-4 w-4 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100", color)} />
+      </div>
+    </Link>
+  );
 }
 
 export function Home() {
@@ -42,5 +55,96 @@ export function Home() {
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 
-  return <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500"><div className="relative rounded-3xl overflow-hidden shadow-2xl shadow-primary/20"><div className="absolute inset-0 bg-gradient-to-br from-orange-500 via-orange-400 to-amber-500" /><div className="absolute inset-0 opacity-15" style={{ backgroundImage: `radial-gradient(circle 2px at 8% 20%, white 0%, transparent 100%), radial-gradient(circle 1.5px at 22% 60%, white 0%, transparent 100%), radial-gradient(circle 2.5px at 42% 15%, white 0%, transparent 100%), radial-gradient(circle 1px at 58% 75%, white 0%, transparent 100%), radial-gradient(circle 2px at 72% 30%, white 0%, transparent 100%), radial-gradient(circle 1.5px at 88% 55%, white 0%, transparent 100%), radial-gradient(circle 1px at 35% 88%, white 0%, transparent 100%), radial-gradient(circle 1px at 65% 45%, white 0%, transparent 100%), radial-gradient(circle 2px at 15% 80%, white 0%, transparent 100%), radial-gradient(circle 1px at 92% 20%, white 0%, transparent 100%)` }} /><svg className="absolute inset-0 w-full h-full opacity-10" preserveAspectRatio="xMidYMid slice"><line x1="8%" y1="20%" x2="22%" y2="60%" stroke="white" strokeWidth="0.7" /><line x1="22%" y1="60%" x2="42%" y2="15%" stroke="white" strokeWidth="0.7" /><line x1="42%" y1="15%" x2="72%" y2="30%" stroke="white" strokeWidth="0.7" /><line x1="72%" y1="30%" x2="88%" y2="55%" stroke="white" strokeWidth="0.7" /></svg><div className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-yellow-300/30 blur-3xl" /><div className="absolute -bottom-16 -left-16 w-56 h-56 rounded-full bg-red-400/20 blur-3xl" /><div className="absolute right-8 bottom-0 top-0 flex items-center text-[120px] font-display font-black text-white/5 select-none pointer-events-none tracking-tighter">LC</div><div className="relative p-8 md:p-10 text-white"><div className="flex items-center gap-2 mb-3"><div className="flex items-center gap-1.5 bg-white/15 backdrop-blur-sm rounded-full px-3 py-1 border border-white/20"><MapPin className="h-3.5 w-3.5" /><span className="text-xs font-semibold tracking-wide">Guntur · Narasaraopet · AP</span></div><div className="flex items-center gap-1.5 bg-white/15 backdrop-blur-sm rounded-full px-3 py-1 border border-white/20"><Zap className="h-3.5 w-3.5 text-yellow-300" /><span className="text-xs font-semibold">Hyper-Local</span></div></div><div className="flex items-start gap-2 mb-2"><Sparkles className="h-5 w-5 text-white/70 mt-1 shrink-0" /><span className="text-sm font-medium text-white/75 tracking-wide">{greeting}{currentUser ? `, ${currentUser.fullName.split(" ")[0]}` : ""}</span></div><h1 className="text-3xl md:text-5xl font-display font-bold tracking-tight leading-tight mb-3">Your Community's<br className="hidden md:block" /> <span className="text-yellow-200">Digital Marketplace</span></h1><p className="text-white/80 text-base md:text-lg max-w-xl leading-relaxed">Connect with local businesses, find work, buy and sell — everything you need, right in your neighbourhood.</p><div className="flex flex-wrap gap-3 mt-7"><Link href="/jobs"><button className="px-6 py-2.5 bg-white text-primary rounded-xl font-bold text-sm hover:bg-white/95 transition-all shadow-lg shadow-black/10 btn-glow">Browse Jobs</button></Link><Link href="/businesses"><button className="px-6 py-2.5 bg-white/15 border border-white/30 text-white rounded-xl font-semibold text-sm hover:bg-white/25 transition-all backdrop-blur-sm">Explore Businesses</button></Link><Link href="/services"><button className="px-6 py-2.5 bg-white/15 border border-white/30 text-white rounded-xl font-semibold text-sm hover:bg-white/25 transition-all backdrop-blur-sm">Find Services</button></Link></div></div></div><div className="grid grid-cols-2 md:grid-cols-4 gap-4">{stats.map((s, i) => <StatCard key={i} {...s} />)}</div><div className="grid md:grid-cols-2 gap-6"><div className="bg-card border border-border/80 rounded-2xl p-6 shadow-sm"><div className="flex items-center gap-2 mb-5"><div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center"><TrendingUp className="h-4 w-4 text-blue-500" /></div><h2 className="font-display font-bold">Jobs by Category</h2></div><ResponsiveContainer width="100%" height={200}><BarChart data={jobChartData} margin={{ top: 0, right: 0, left: -28, bottom: 40 }}><CartesianGrid strokeDasharray="3 3" stroke="hsl(30 15% 88% / 0.8)" /><XAxis dataKey="name" tick={{ fontSize: 10, fill: "hsl(240 4% 48%)" }} angle={-35} textAnchor="end" interval={0} /><YAxis tick={{ fontSize: 11, fill: "hsl(240 4% 48%)" }} allowDecimals={false} /><Tooltip contentStyle={{ borderRadius: "10px", border: "1px solid hsl(30 12% 89%)", fontSize: "12px", background: "white" }} /><Bar dataKey="count" name="Jobs" radius={[6, 6, 0, 0]}>{jobChartData.map((_, idx) => <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />)}</Bar></BarChart></ResponsiveContainer></div><div className="bg-card border border-border/80 rounded-2xl p-6 shadow-sm"><div className="flex items-center gap-2 mb-5"><div className="w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center"><Store className="h-4 w-4 text-orange-500" /></div><h2 className="font-display font-bold">Business Categories</h2></div><ResponsiveContainer width="100%" height={200}><PieChart><Pie data={bizChartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} innerRadius={35}>{bizChartData.map((_, idx) => <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />)}</Pie><Tooltip contentStyle={{ borderRadius: "10px", border: "1px solid hsl(30 12% 89%)", fontSize: "12px", background: "white" }} /></PieChart></ResponsiveContainer></div></div><div className="bg-card border border-border/80 rounded-2xl p-6 shadow-sm"><div className="flex items-center gap-2 mb-5"><div className="w-8 h-8 rounded-lg bg-violet-500/10 flex items-center justify-center"><Wrench className="h-4 w-4 text-violet-500" /></div><h2 className="font-display font-bold">Services by Category</h2></div><ResponsiveContainer width="100%" height={160}><BarChart data={svcChartData} layout="vertical" margin={{ top: 0, right: 8, left: 80, bottom: 0 }}><CartesianGrid strokeDasharray="3 3" stroke="hsl(30 15% 88% / 0.8)" /><XAxis type="number" tick={{ fontSize: 11, fill: "hsl(240 4% 48%)" }} allowDecimals={false} /><YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: "hsl(240 4% 48%)" }} width={75} /><Tooltip contentStyle={{ borderRadius: "10px", border: "1px solid hsl(30 12% 89%)", fontSize: "12px", background: "white" }} /><Bar dataKey="count" name="Services" radius={[0, 6, 6, 0]}>{svcChartData.map((_, idx) => <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />)}</Bar></BarChart></ResponsiveContainer></div><div className="grid md:grid-cols-2 gap-6"><div className="bg-card border border-border/80 rounded-2xl p-6 shadow-sm"><div className="flex items-center gap-2 mb-5"><div className="w-1.5 h-6 rounded-full bg-primary" /><h2 className="font-display font-bold">Recent Activity</h2></div><div className="space-y-4">{recentActivity?.activities.map((activity) => { const cfg = { icon: Briefcase, color: "bg-blue-500/10 text-blue-500" }; const Icon = cfg.icon; return <div key={activity.id} className="flex gap-3 items-start group"><div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0", cfg.color)}><Icon className="h-4 w-4" /></div><div className="flex-1 min-w-0"><p className="text-sm font-semibold leading-snug line-clamp-1">{activity.actorName}</p><p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{activity.description}</p></div></div>; })}</div></div><div className="bg-card border border-border/80 rounded-2xl p-6 shadow-sm"><div className="flex items-center gap-2 mb-5"><div className="w-1.5 h-6 rounded-full bg-secondary" /><h2 className="font-display font-bold">Quick Actions</h2></div><div className="grid grid-cols-2 gap-3">{QUICK_ACTIONS.map((item) => <Link key={item.href} href={item.href}><div className={cn("group relative rounded-2xl p-4 flex flex-col gap-2 cursor-pointer h-full overflow-hidden transition-all duration-200", "bg-gradient-to-br text-white shadow-sm hover:shadow-lg hover:scale-[1.02]", item.color, item.glow)}><div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(circle at 70% 20%, white 0%, transparent 60%)" }} /><item.icon className="h-5 w-5 text-white/90 relative" /><span className="text-sm font-semibold leading-tight relative">{item.label}</span><ArrowRight className="h-3.5 w-3.5 text-white/60 absolute bottom-3 right-3 group-hover:translate-x-0.5 transition-transform" /></div></Link>)}</div></div></div></div>;
+  return (
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <div className="relative overflow-hidden rounded-[2rem] border border-white/15 bg-[#2EA3F2] text-white shadow-2xl shadow-blue-600/25">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.18),transparent_28%),radial-gradient(circle_at_80%_30%,rgba(255,255,255,0.1),transparent_24%),radial-gradient(circle_at_50%_80%,rgba(255,255,255,0.08),transparent_22%)] opacity-80" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(255,255,255,0.9)_1px,transparent_1px)] bg-[length:26px_26px] opacity-12" />
+        <div className="absolute -top-16 right-10 h-40 w-40 rounded-full bg-white/15 blur-3xl" />
+        <div className="absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-sky-300/20 blur-3xl" />
+        <div className="relative px-6 py-8 md:px-10 md:py-12">
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 rounded-full border border-white/20 bg-white/15 px-3 py-1.5 backdrop-blur-md">
+                  <img src={logoUrl} alt="Motion style logo" className="h-4 w-4 rounded-full bg-white" />
+                  <span className="text-[11px] font-semibold tracking-[0.2em] uppercase">LocalConnect Pro</span>
+                </div>
+                <div className="flex items-center gap-2 rounded-full border border-white/20 bg-white/15 px-3 py-1.5 backdrop-blur-md">
+                  <Zap className="h-3.5 w-3.5 text-yellow-200" />
+                  <span className="text-[11px] font-semibold">Motion-style dashboard</span>
+                </div>
+              </div>
+              <div className="mt-5 flex items-start gap-3">
+                <Sparkles className="mt-1.5 h-5 w-5 text-white/85" />
+                <div>
+                  <p className="text-sm font-medium text-white/75">{greeting}{currentUser ? `, ${currentUser.fullName.split(" ")[0]}` : ""}</p>
+                  <h1 className="mt-1 font-display text-4xl font-black tracking-tight md:text-6xl">Your local market, made vivid.</h1>
+                  <p className="mt-4 max-w-xl text-sm leading-7 text-white/80 md:text-base">
+                    A cleaner Motion-inspired experience for jobs, services, businesses, and community activity.
+                  </p>
+                </div>
+              </div>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/jobs"><button className="rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-primary shadow-lg shadow-black/10 transition-transform hover:scale-[1.02] btn-glow">Browse Jobs</button></Link>
+                <Link href="/services"><button className="rounded-xl border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/15">Explore Services</button></Link>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-3 rounded-3xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
+              {summary && [["Jobs", summary.totalJobs], ["Users", summary.totalUsers], ["Biz", summary.totalBusinesses]].map(([k, v]) => (
+                <div key={String(k)} className="rounded-2xl bg-white/10 p-4 text-center">
+                  <div className="text-3xl font-display font-black">{String(v)}</div>
+                  <div className="mt-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/70">{String(k)}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {isLoadingSummary ? (
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{[1,2,3,4,5,6,7,8].map((i) => <div key={i} className="h-28 rounded-2xl bg-muted animate-pulse" />)}</div>
+      ) : (
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{stats.map((s, i) => <StatCard key={i} {...s} />)}</div>
+      )}
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+          <div className="mb-5 flex items-center gap-2"><div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10"><TrendingUp className="h-4 w-4 text-blue-500" /></div><h2 className="font-display font-bold">Jobs by Category</h2></div>
+          <ResponsiveContainer width="100%" height={200}><BarChart data={jobChartData} margin={{ top: 0, right: 0, left: -28, bottom: 40 }}><CartesianGrid strokeDasharray="3 3" stroke="hsl(30 15% 88% / 0.8)" /><XAxis dataKey="name" tick={{ fontSize: 10, fill: "hsl(240 4% 48%)" }} angle={-35} textAnchor="end" interval={0} /><YAxis tick={{ fontSize: 11, fill: "hsl(240 4% 48%)" }} allowDecimals={false} /><Tooltip contentStyle={{ borderRadius: "10px", border: "1px solid hsl(30 12% 89%)", fontSize: "12px", background: "white" }} /><Bar dataKey="count" name="Jobs" radius={[6, 6, 0, 0]}>{jobChartData.map((_, idx) => <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />)}</Bar></BarChart></ResponsiveContainer>
+        </div>
+        <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+          <div className="mb-5 flex items-center gap-2"><div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-500/10"><Store className="h-4 w-4 text-orange-500" /></div><h2 className="font-display font-bold">Business Categories</h2></div>
+          <ResponsiveContainer width="100%" height={200}><PieChart><Pie data={bizChartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} innerRadius={35}>{bizChartData.map((_, idx) => <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />)}</Pie><Tooltip contentStyle={{ borderRadius: "10px", border: "1px solid hsl(30 12% 89%)", fontSize: "12px", background: "white" }} /></PieChart></ResponsiveContainer>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+        <div className="mb-5 flex items-center gap-2"><div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/10"><Wrench className="h-4 w-4 text-violet-500" /></div><h2 className="font-display font-bold">Services by Category</h2></div>
+        <ResponsiveContainer width="100%" height={160}><BarChart data={svcChartData} layout="vertical" margin={{ top: 0, right: 8, left: 80, bottom: 0 }}><CartesianGrid strokeDasharray="3 3" stroke="hsl(30 15% 88% / 0.8)" /><XAxis type="number" tick={{ fontSize: 11, fill: "hsl(240 4% 48%)" }} allowDecimals={false} /><YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: "hsl(240 4% 48%)" }} width={75} /><Tooltip contentStyle={{ borderRadius: "10px", border: "1px solid hsl(30 12% 89%)", fontSize: "12px", background: "white" }} /><Bar dataKey="count" name="Services" radius={[0, 6, 6, 0]}>{svcChartData.map((_, idx) => <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />)}</Bar></BarChart></ResponsiveContainer>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+          <div className="mb-5 flex items-center gap-2"><div className="h-6 w-1.5 rounded-full bg-primary" /><h2 className="font-display font-bold">Recent Activity</h2></div>
+          <div className="space-y-4">
+            {isLoadingActivity ? [1,2,3].map((i) => <div key={i} className="flex gap-3"><div className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-muted" /><div className="flex-1 space-y-2 pt-1"><div className="h-3.5 w-3/4 animate-pulse rounded bg-muted" /><div className="h-3 w-1/2 animate-pulse rounded bg-muted" /></div></div>) : recentActivity?.activities.map((activity) => {
+              const cfg = { icon: Briefcase, color: "bg-blue-500/10 text-blue-500" };
+              const Icon = cfg.icon;
+              return (
+                <div key={activity.id} className="group flex items-start gap-3">
+                  <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl", cfg.color)}><Icon className="h-4 w-4" /></div>
+                  <div className="min-w-0 flex-1"><p className="line-clamp-1 text-sm font-semibold leading-snug">{activity.actorName}</p><p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{activity.description}</p></div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+          <div className="mb-5 flex items-center gap-2"><div className="h-6 w-1.5 rounded-full bg-secondary" /><h2 className="font-display font-bold">Quick Actions</h2></div>
+          <div className="grid grid-cols-2 gap-3">{QUICK_ACTIONS.map((item) => <Link key={item.href} href={item.href}><div className={cn("group relative flex h-full cursor-pointer flex-col gap-2 overflow-hidden rounded-2xl bg-gradient-to-br p-4 text-white shadow-sm transition-all duration-200 hover:scale-[1.02] hover:shadow-lg", item.color, item.glow)}><div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(circle at 70% 20%, white 0%, transparent 60%)" }} /><item.icon className="relative h-5 w-5 text-white/90" /><span className="relative text-sm font-semibold leading-tight">{item.label}</span><ArrowRight className="absolute bottom-3 right-3 h-3.5 w-3.5 text-white/60 transition-transform group-hover:translate-x-0.5" /></div></Link>)}</div>
+        </div>
+      </div>
+    </div>
+  );
 }
