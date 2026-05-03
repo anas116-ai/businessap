@@ -31,7 +31,7 @@ import { Home as HomeIcon } from "lucide-react";
 
 function NotFound() {
   return (
-    <div className="flex flex-col items-center justify-center py-24 text-center animate-in fade-in duration-500">
+    <div className="min-h-[60vh] flex flex-col items-center justify-center py-24 text-center animate-in fade-in duration-500">
       <div className="w-20 h-20 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6">
         <span className="text-4xl font-display font-black text-primary">404</span>
       </div>

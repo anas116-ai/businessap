@@ -1,6 +1,6 @@
 import { useListJobs } from "@workspace/api-client-react";
 import { Link } from "wouter";
-import { Briefcase, MapPin, Clock, IndianRupee, AlertCircle, MessageCircle, Plus, SlidersHorizontal, X } from "lucide-react";
+import { Briefcase, MapPin, Clock, IndianRupee, AlertCircle, MessageCircle, Plus, SlidersHorizontal, X, MapPinned, LocateFixed } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { PageHeader } from "@/components/PageHeader";
@@ -23,6 +23,15 @@ const CATEGORY_COLOR: Record<string, string> = {
   AGRICULTURE_WORK: "bg-lime-500/10 text-lime-700",
 };
 
+const DEFAULT_DISTRICT_PINS = [
+  { name: "Guntur", jobs: 18, x: 54, y: 42, tone: "from-orange-500 to-red-500" },
+  { name: "Narasaraopet", jobs: 11, x: 26, y: 54, tone: "from-blue-500 to-indigo-500" },
+  { name: "Mangalagiri", jobs: 8, x: 42, y: 63, tone: "from-emerald-500 to-teal-500" },
+  { name: "Tenali", jobs: 7, x: 67, y: 68, tone: "from-violet-500 to-purple-500" },
+  { name: "Sattenapalle", jobs: 6, x: 18, y: 28, tone: "from-amber-500 to-orange-500" },
+  { name: "Ponnur", jobs: 5, x: 72, y: 22, tone: "from-pink-500 to-rose-500" },
+];
+
 function Chip({ label: lbl, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
     <button onClick={onClick}
@@ -31,6 +40,58 @@ function Chip({ label: lbl, active, onClick }: { label: string; active: boolean;
       )}>
       {lbl}
     </button>
+  );
+}
+
+function JobMap({ totalJobs }: { totalJobs: number }) {
+  return (
+    <div className="bg-card border border-border/80 rounded-3xl p-5 shadow-sm overflow-hidden relative">
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 className="font-display font-bold text-lg">Jobs by Location</h2>
+          <p className="text-sm text-muted-foreground">Visual job hotspots across Guntur district</p>
+        </div>
+        <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground bg-muted/50 rounded-full px-3 py-1.5">
+          <LocateFixed className="h-3.5 w-3.5 text-primary" />
+          {totalJobs.toLocaleString("en-IN")} live jobs
+        </div>
+      </div>
+
+      <div className="relative rounded-3xl bg-gradient-to-br from-sky-500 via-blue-500 to-indigo-600 min-h-[340px] overflow-hidden bg-nodes">
+        <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 30% 30%, rgba(255,255,255,.25) 0, transparent 40%), radial-gradient(circle at 70% 70%, rgba(255,255,255,.18) 0, transparent 45%)" }} />
+        <svg className="absolute inset-0 w-full h-full opacity-20" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d="M10 70 C 20 55, 30 55, 40 40 S 60 20, 70 30 S 85 55, 90 40" fill="none" stroke="white" strokeWidth="0.5" strokeDasharray="1.8 2.2" />
+          <path d="M12 35 C 22 25, 35 20, 45 28 S 58 48, 72 42 S 84 28, 92 20" fill="none" stroke="white" strokeWidth="0.5" strokeDasharray="1.8 2.2" />
+        </svg>
+
+        {DEFAULT_DISTRICT_PINS.map((pin) => (
+          <div
+            key={pin.name}
+            className="absolute -translate-x-1/2 -translate-y-1/2"
+            style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
+          >
+            <div className="relative group">
+              <div className={cn("absolute inset-0 rounded-full blur-xl opacity-50 scale-150 bg-gradient-to-br", pin.tone)} />
+              <div className="relative w-14 h-14 rounded-full bg-white/16 border border-white/25 backdrop-blur-md shadow-lg flex flex-col items-center justify-center text-white">
+                <MapPin className="h-4 w-4" />
+                <span className="text-[10px] font-bold leading-none mt-0.5">{pin.jobs}</span>
+              </div>
+              <div className="mt-2 text-center text-white">
+                <div className="text-xs font-semibold bg-black/15 backdrop-blur-md border border-white/15 rounded-full px-2 py-1 inline-block">{pin.name}</div>
+              </div>
+            </div>
+          </div>
+        ))}
+
+        <div className="absolute bottom-4 left-4 right-4 flex flex-wrap gap-2">
+          {["Recruiting now", "Near you", "Walk-in", "Urgent"].map((item) => (
+            <span key={item} className="text-[11px] font-semibold px-3 py-1.5 rounded-full bg-white/12 border border-white/15 text-white backdrop-blur-sm">
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -59,7 +120,7 @@ export function Jobs() {
   }, [data?.jobs]);
 
   return (
-    <div className="space-y-0 animate-in fade-in duration-500">
+    <div className="space-y-6 animate-in fade-in duration-500">
       <PageHeader
         title="Jobs Marketplace"
         subtitle="Find local work or post an opportunity — connect with your community."
@@ -74,8 +135,9 @@ export function Jobs() {
         }
       />
 
-      {/* Filter bar */}
-      <div className="flex flex-col gap-3 mb-6 -mt-2">
+      <JobMap totalJobs={data?.jobs.length ?? 0} />
+
+      <div className="flex flex-col gap-3 mb-6 -mt-1">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
           <SlidersHorizontal className="h-3.5 w-3.5 text-muted-foreground shrink-0 ml-0.5" />
           <Chip label="All Categories" active={!activeCategory} onClick={() => setActiveCategory(null)} />
@@ -85,10 +147,10 @@ export function Jobs() {
         </div>
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
           {[
-            { k: "workType", label: "Full-time", v: "Full-time" },
-            { k: "workType", label: "Part-time", v: "Part-time" },
-            { k: "workType", label: "Contract", v: "Contract" },
-            { k: "workType", label: "Freelance", v: "Freelance" },
+            { label: "Full-time", v: "Full-time" },
+            { label: "Part-time", v: "Part-time" },
+            { label: "Contract", v: "Contract" },
+            { label: "Freelance", v: "Freelance" },
           ].map(opt => (
             <Chip key={opt.v} label={opt.label} active={activeWorkType === opt.v} onClick={() => setActiveWorkType(prev => prev === opt.v ? null : opt.v)} />
           ))}
