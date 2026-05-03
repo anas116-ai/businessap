@@ -1,25 +1,103 @@
 export const JOB_CATEGORY_LABELS: Record<string, string> = {
+  /* ── Hospitality & Food ── */
   CATERING_AND_EVENTS: "Catering & Events",
   HOTEL_AND_RESTAURANT: "Hotel & Restaurant",
+  COOKING_AND_TIFFIN: "Cooking & Tiffin Services",
+  BAKERY_AND_SWEETS: "Bakery & Sweets",
+
+  /* ── Healthcare ── */
   MEDICAL_AND_PHARMACY: "Medical & Pharmacy",
+  HOSPITAL_STAFF: "Hospital Staff & Nursing",
+  LABORATORY_TECHNICIAN: "Lab Technician",
+  VETERINARY: "Veterinary Services",
+  HEALTHCARE_ASSISTANT: "Healthcare Assistant",
+
+  /* ── Construction & Labour ── */
   CONSTRUCTION_AND_LABOUR: "Construction & Labour",
-  CLEANING_AND_HOUSEKEEPING: "Cleaning & Housekeeping",
-  DELIVERY_AND_LOGISTICS: "Delivery & Logistics",
-  RETAIL_AND_SALES: "Retail & Sales",
-  SECURITY_AND_GUARD: "Security & Guard",
-  DRIVING: "Driving",
-  TEACHING_AND_TUTORING: "Teaching & Tutoring",
-  DATA_ENTRY_AND_COMPUTER: "Data Entry & Computer",
-  AGRICULTURE_WORK: "Agriculture",
-  FACTORY_WORK: "Factory Work",
-  TAILORING: "Tailoring",
-  BEAUTY_AND_PARLOUR: "Beauty & Parlour",
+  MASONRY_AND_TILING: "Masonry & Tiling",
+  CARPENTRY: "Carpentry & Woodwork",
+  PAINTING_WORK: "Painting Work",
+  PLUMBING_WORK: "Plumbing Work",
   ELECTRICIAN_AND_PLUMBER: "Electrician & Plumber",
+  AC_AND_REFRIGERATION: "AC & Refrigeration",
+  SOLAR_AND_ELECTRICAL: "Solar & Electrical",
+  WELDING_AND_FABRICATION: "Welding & Fabrication",
+
+  /* ── Domestic & Cleaning ── */
+  CLEANING_AND_HOUSEKEEPING: "Cleaning & Housekeeping",
+  COOK_DOMESTIC: "Domestic Cook",
+  BABY_CARE: "Babysitter / Baby Care",
+  ELDERLY_CARE: "Elderly Care",
+
+  /* ── Transport & Logistics ── */
+  DELIVERY_AND_LOGISTICS: "Delivery & Logistics",
+  DRIVING: "Driving",
+  AUTO_DRIVER: "Auto / Cab Driver",
+  TRUCK_AND_HGV: "Truck / Heavy Vehicle Driver",
+  COURIER_AND_POST: "Courier & Postal Services",
+
+  /* ── Retail & Commerce ── */
+  RETAIL_AND_SALES: "Retail & Sales",
+  MARKETING_AND_FIELD: "Marketing & Field Sales",
+  SHOWROOM_STAFF: "Showroom / Shop Staff",
+  TEXTILE_AND_CLOTH: "Textile & Cloth Store",
+
+  /* ── Security & Guard ── */
+  SECURITY_AND_GUARD: "Security & Guard",
+  WATCHMAN_AND_GATEKEEPER: "Watchman & Gatekeeper",
+
+  /* ── IT & Computer ── */
+  DATA_ENTRY_AND_COMPUTER: "Data Entry & Computer",
+  MOBILE_REPAIR: "Mobile Repair & Service",
+  COMPUTER_HARDWARE: "Computer Hardware & Service",
+  SOFTWARE_AND_IT: "Software & IT Support",
+  DIGITAL_MARKETING: "Digital Marketing",
+  CONTENT_CREATION: "Content Creation / Video",
+
+  /* ── Education ── */
+  TEACHING_AND_TUTORING: "Teaching & Tutoring",
+  SCHOOL_STAFF: "School / College Staff",
+  SPOKEN_ENGLISH: "Spoken English Teacher",
+  MUSIC_AND_DANCE: "Music & Dance Teacher",
+
+  /* ── Beauty & Wellness ── */
+  BEAUTY_AND_PARLOUR: "Beauty & Parlour",
+  BARBER_AND_SALOON: "Barber & Salon",
+  YOGA_AND_FITNESS: "Yoga & Fitness Trainer",
+  SPA_AND_WELLNESS: "Spa & Wellness",
+
+  /* ── Skilled Trades ── */
   MECHANIC: "Mechanic",
-  PHOTOGRAPHY: "Photography",
-  PART_TIME_STUDENT_JOBS: "Part-Time / Student",
+  TWO_WHEELER_MECHANIC: "Two-Wheeler Mechanic",
+  TRACTOR_AND_FARM_EQUIPMENT: "Tractor & Farm Equipment",
+  TAILORING: "Tailoring & Stitching",
+  WEAVING_AND_HANDICRAFTS: "Weaving & Handicrafts",
+  GOLDSMITH_AND_JEWELLERY: "Goldsmith & Jewellery",
+  PRINTING_AND_PRESS: "Printing & Press",
+  PHOTOGRAPHY: "Photography & Videography",
+  WEDDING_SERVICES: "Wedding Services",
+
+  /* ── Agriculture ── */
+  AGRICULTURE_WORK: "Agriculture / Farm Labour",
+  FISHING: "Fishing",
+  POULTRY_AND_DAIRY: "Poultry & Dairy",
+  HORTICULTURE: "Horticulture & Nursery",
+
+  /* ── Finance & Admin ── */
+  BANKING_AND_FINANCE: "Banking & Finance",
+  INSURANCE_AGENT: "Insurance Agent",
+  ACCOUNTING_AND_AUDIT: "Accounting & Audit",
+  GOVERNMENT_JOBS: "Government / PSU Jobs",
+  POLICE_AND_MILITARY: "Police & Military",
+  OFFICE_ADMIN: "Office Admin / Receptionist",
+
+  /* ── Other ── */
+  PART_TIME_STUDENT_JOBS: "Part-Time / Student Jobs",
   INTERNSHIP: "Internship",
-  OTHER: "Other",
+  WORK_FROM_HOME: "Work From Home",
+  FRANCHISE_AND_BUSINESS: "Franchise & Business Opportunity",
+  NGO_AND_SOCIAL: "NGO & Social Work",
+  OTHER: "Other / General",
 };
 
 export const BUSINESS_CATEGORY_LABELS: Record<string, string> = {
