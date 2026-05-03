@@ -1,0 +1,3079 @@
+# 🚀 LocalConnect Pro - Complete Code (Single File Structure)
+
+## First - Install Dependencies
+
+```bash
+npm install framer-motion lucide-react clsx tailwind-merge react-intersection-observer react-countup react-type-animation sonner
+```
+
+---
+
+## 1. `tailwind.config.ts`
+
+```typescript
+import type { Config } from "tailwindcss";
+
+const config: Config = {
+  content: [
+    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
+    "./components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./app/**/*.{js,ts,jsx,tsx,mdx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        background: {
+          primary: "#0A0A0F",
+          secondary: "#0F0F1A",
+          tertiary: "#13131F",
+        },
+        accent: {
+          purple: "#6C63FF",
+          pink: "#FF6584",
+          green: "#43E97B",
+          gold: "#FFD700",
+          blue: "#4FACFE",
+        },
+        glass: {
+          DEFAULT: "rgba(255,255,255,0.03)",
+          hover: "rgba(255,255,255,0.06)",
+          border: "rgba(255,255,255,0.08)",
+        },
+      },
+      fontFamily: {
+        sans: ["Inter", "sans-serif"],
+        display: ["Cal Sans", "Inter", "sans-serif"],
+      },
+      animation: {
+        aurora1: "aurora1 12s ease-in-out infinite",
+        aurora2: "aurora2 15s ease-in-out infinite",
+        aurora3: "aurora3 10s ease-in-out infinite",
+        aurora4: "aurora1 18s ease-in-out infinite reverse",
+        float: "float 6s ease-in-out infinite",
+        "pulse-glow": "pulseGlow 2s ease-in-out infinite",
+        shimmer: "shimmer 2s linear infinite",
+        "gradient-shift": "gradientShift 8s ease infinite",
+        "slide-up": "slideUp 0.5s ease-out",
+        "fade-in": "fadeIn 0.5s ease-out",
+        typewriter: "typewriter 3s steps(30) infinite",
+        spin: "spin 1s linear infinite",
+      },
+      keyframes: {
+        aurora1: {
+          "0%, 100%": { transform: "translate(0px, 0px) scale(1)" },
+          "33%": { transform: "translate(30px, -50px) scale(1.1)" },
+          "66%": { transform: "translate(-20px, 20px) scale(0.9)" },
+        },
+        aurora2: {
+          "0%, 100%": { transform: "translate(0px, 0px) scale(1.1)" },
+          "33%": { transform: "translate(-40px, 30px) scale(0.9)" },
+          "66%": { transform: "translate(30px, -30px) scale(1.2)" },
+        },
+        aurora3: {
+          "0%, 100%": { transform: "translate(0px, 0px) scale(0.9)" },
+          "50%": { transform: "translate(50px, 50px) scale(1.1)" },
+        },
+        float: {
+          "0%, 100%": { transform: "translateY(0px)" },
+          "50%": { transform: "translateY(-20px)" },
+        },
+        pulseGlow: {
+          "0%, 100%": { boxShadow: "0 0 20px rgba(108,99,255,0.3)" },
+          "50%": { boxShadow: "0 0 60px rgba(108,99,255,0.8)" },
+        },
+        shimmer: {
+          "0%": { backgroundPosition: "-200% 0" },
+          "100%": { backgroundPosition: "200% 0" },
+        },
+        gradientShift: {
+          "0%, 100%": { backgroundPosition: "0% 50%" },
+          "50%": { backgroundPosition: "100% 50%" },
+        },
+        slideUp: {
+          "0%": { transform: "translateY(30px)", opacity: "0" },
+          "100%": { transform: "translateY(0)", opacity: "1" },
+        },
+        fadeIn: {
+          "0%": { opacity: "0" },
+          "100%": { opacity: "1" },
+        },
+        typewriter: {
+          "0%": { width: "0" },
+          "50%": { width: "100%" },
+          "100%": { width: "0" },
+        },
+      },
+      boxShadow: {
+        "glow-purple": "0 0 30px rgba(108,99,255,0.5)",
+        "glow-pink": "0 0 30px rgba(255,101,132,0.5)",
+        "glow-green": "0 0 30px rgba(67,233,123,0.5)",
+        glass: "0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)",
+        "glass-hover": "0 0 30px rgba(108,99,255,0.3), 0 8px 32px rgba(0,0,0,0.4)",
+        card: "0 20px 60px rgba(0,0,0,0.4)",
+      },
+      backdropBlur: {
+        xs: "2px",
+        glass: "20px",
+      },
+    },
+  },
+  plugins: [],
+};
+
+export default config;
+```
+
+---
+
+## 2. `app/globals.css`
+
+```css
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══════════════════════════════════════
+   CSS CUSTOM PROPERTIES
+═══════════════════════════════════════ */
+:root {
+  --bg-primary: #0A0A0F;
+  --bg-secondary: #0F0F1A;
+  --bg-tertiary: #13131F;
+  --accent-purple: #6C63FF;
+  --accent-pink: #FF6584;
+  --accent-green: #43E97B;
+  --accent-gold: #FFD700;
+  --accent-blue: #4FACFE;
+  --text-primary: #FFFFFF;
+  --text-secondary: #A0AEC0;
+  --text-muted: #4A5568;
+  --glass-bg: rgba(255, 255, 255, 0.03);
+  --glass-hover: rgba(255, 255, 255, 0.06);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-border-hover: rgba(108, 99, 255, 0.4);
+  --glow-purple: rgba(108, 99, 255, 0.4);
+  --glow-pink: rgba(255, 101, 132, 0.4);
+  --glow-green: rgba(67, 233, 123, 0.4);
+}
+
+/* ═══════════════════════════════════════
+   RESET & BASE STYLES
+═══════════════════════════════════════ */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  background-color: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ═══════════════════════════════════════
+   SCROLLBAR STYLES
+═══════════════════════════════════════ */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--accent-purple);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-pink);
+}
+
+/* ═══════════════════════════════════════
+   AURORA ANIMATIONS
+═══════════════════════════════════════ */
+@keyframes aurora1 {
+  0%, 100% { transform: translate(0px, 0px) scale(1); }
+  33% { transform: translate(30px, -50px) scale(1.1); }
+  66% { transform: translate(-20px, 20px) scale(0.9); }
+}
+
+@keyframes aurora2 {
+  0%, 100% { transform: translate(0px, 0px) scale(1.1); }
+  33% { transform: translate(-40px, 30px) scale(0.9); }
+  66% { transform: translate(30px, -30px) scale(1.2); }
+}
+
+@keyframes aurora3 {
+  0%, 100% { transform: translate(0px, 0px) scale(0.9); }
+  50% { transform: translate(50px, 50px) scale(1.1); }
+}
+
+@keyframes floatUp {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-20px); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(108, 99, 255, 0.3); }
+  50% { box-shadow: 0 0 60px rgba(108, 99, 255, 0.8), 0 0 100px rgba(108, 99, 255, 0.4); }
+}
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes slideUp {
+  0% { transform: translateY(40px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes slideDown {
+  0% { transform: translateY(-40px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes slideLeft {
+  0% { transform: translateX(40px); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes fadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  0% { transform: scale(0.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes borderGlow {
+  0%, 100% { border-color: rgba(108, 99, 255, 0.3); }
+  50% { border-color: rgba(108, 99, 255, 0.8); }
+}
+
+@keyframes textGradient {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes ripple {
+  0% { transform: scale(0); opacity: 1; }
+  100% { transform: scale(4); opacity: 0; }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes progressBar {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
+
+/* ═══════════════════════════════════════
+   UTILITY CLASSES
+═══════════════════════════════════════ */
+
+/* Gradient Text */
+.gradient-text {
+  background: linear-gradient(135deg, #6C63FF, #FF6584, #43E97B);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: textGradient 4s ease infinite;
+}
+
+.gradient-text-purple {
+  background: linear-gradient(135deg, #6C63FF, #4FACFE);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-pink {
+  background: linear-gradient(135deg, #FF6584, #FFD700);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Glass Morphism */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card:hover {
+  background: var(--glass-hover);
+  border-color: var(--glass-border-hover);
+  box-shadow: 0 0 30px rgba(108, 99, 255, 0.2), 0 8px 32px rgba(0, 0, 0, 0.4);
+  transform: translateY(-4px);
+}
+
+/* Gradient Buttons */
+.btn-primary {
+  background: linear-gradient(135deg, #6C63FF, #FF6584);
+  color: white;
+  border: none;
+  padding: 14px 36px;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 0 30px rgba(108, 99, 255, 0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary:hover {
+  transform: scale(1.05) translateY(-2px);
+  box-shadow: 0 0 50px rgba(108, 99, 255, 0.7), 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #FF6584, #6C63FF);
+  opacity: 0;
+  transition: opacity 0.3s;
+  border-radius: inherit;
+}
+
+.btn-primary:hover::after {
+  opacity: 1;
+}
+
+.btn-secondary {
+  background: var(--glass-bg);
+  color: white;
+  border: 1px solid rgba(108, 99, 255, 0.5);
+  padding: 14px 36px;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(10px);
+}
+
+.btn-secondary:hover {
+  background: rgba(108, 99, 255, 0.15);
+  border-color: rgba(108, 99, 255, 0.8);
+  box-shadow: 0 0 30px rgba(108, 99, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Animated Gradient Background for Gradient Buttons */
+.gradient-animated {
+  background: linear-gradient(-45deg, #6C63FF, #FF6584, #43E97B, #4FACFE);
+  background-size: 400% 400%;
+  animation: gradientShift 8s ease infinite;
+}
+
+/* Glow Effects */
+.glow-purple {
+  box-shadow: 0 0 30px rgba(108, 99, 255, 0.5);
+}
+
+.glow-pink {
+  box-shadow: 0 0 30px rgba(255, 101, 132, 0.5);
+}
+
+.glow-green {
+  box-shadow: 0 0 30px rgba(67, 233, 123, 0.5);
+}
+
+/* Aurora Blobs */
+.aurora-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.15;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.aurora-1 {
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, #6C63FF, transparent);
+  top: -100px;
+  left: -100px;
+  animation: aurora1 12s ease-in-out infinite;
+}
+
+.aurora-2 {
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, #FF6584, transparent);
+  top: -50px;
+  right: -100px;
+  animation: aurora2 15s ease-in-out infinite;
+}
+
+.aurora-3 {
+  width: 700px;
+  height: 700px;
+  background: radial-gradient(circle, #4FACFE, transparent);
+  bottom: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: aurora3 10s ease-in-out infinite;
+}
+
+.aurora-4 {
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, #43E97B, transparent);
+  bottom: -100px;
+  left: -50px;
+  animation: aurora1 18s ease-in-out infinite reverse;
+}
+
+.aurora-5 {
+  width: 450px;
+  height: 450px;
+  background: radial-gradient(circle, #FFD700, transparent);
+  top: 50%;
+  right: -100px;
+  animation: aurora2 8s ease-in-out infinite;
+}
+
+/* Grid Overlay */
+.grid-overlay {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(108, 99, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(108, 99, 255, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Tag Pills */
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 500;
+  gap: 4px;
+}
+
+.tag-urgent {
+  background: rgba(255, 101, 132, 0.15);
+  color: #FF6584;
+  border: 1px solid rgba(255, 101, 132, 0.3);
+}
+
+.tag-open {
+  background: rgba(67, 233, 123, 0.15);
+  color: #43E97B;
+  border: 1px solid rgba(67, 233, 123, 0.3);
+}
+
+.tag-parttime {
+  background: rgba(108, 99, 255, 0.15);
+  color: #6C63FF;
+  border: 1px solid rgba(108, 99, 255, 0.3);
+}
+
+.tag-pay {
+  background: rgba(255, 215, 0, 0.15);
+  color: #FFD700;
+  border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+/* Float Animation */
+.float-animation {
+  animation: floatUp 6s ease-in-out infinite;
+}
+
+/* Scroll Progress Bar */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #6C63FF, #FF6584, #43E97B);
+  z-index: 9999;
+  transition: width 0.1s;
+}
+
+/* Category Card Hover */
+.category-card {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.category-card:hover {
+  transform: translateY(-8px) scale(1.02);
+}
+
+/* Pulse Badge */
+.pulse-badge {
+  animation: borderGlow 2s ease-in-out infinite;
+}
+
+/* Cursor Glow Effect */
+.cursor-glow {
+  position: fixed;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(108, 99, 255, 0.06), transparent);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: all 0.15s ease;
+  z-index: 1;
+}
+
+/* Section Divider */
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(108, 99, 255, 0.3), transparent);
+  margin: 0;
+}
+
+/* Input Styles */
+.glass-input {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: white;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 14px;
+  transition: all 0.3s;
+  outline: none;
+  width: 100%;
+}
+
+.glass-input:focus {
+  border-color: rgba(108, 99, 255, 0.6);
+  box-shadow: 0 0 20px rgba(108, 99, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.glass-input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+/* Loading Skeleton */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.05) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 8px;
+}
+
+/* Mobile Bottom Nav */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(10, 10, 15, 0.95);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(108, 99, 255, 0.15);
+  z-index: 100;
+  padding: 8px 0 12px;
+}
+
+/* Responsive Grid */
+@layer utilities {
+  .grid-auto-fill {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+}
+```
+
+---
+
+## 3. `components/AnimatedBackground.tsx`
+
+```tsx
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  color: string;
+  opacity: number;
+}
+
+export default function AnimatedBackground() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const particlesRef = useRef<Particle[]>([]);
+  const animFrameRef = useRef<number>(0);
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+
+  const colors = ["#6C63FF", "#FF6584", "#43E97B", "#4FACFE", "#FFD700"];
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+
+    resize();
+    window.addEventListener("resize", resize);
+
+    // Initialize particles
+    const initParticles = () => {
+      particlesRef.current = Array.from({ length: 80 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.5,
+        vy: (Math.random() - 0.5) * 0.5,
+        size: Math.random() * 2 + 0.5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        opacity: Math.random() * 0.5 + 0.1,
+      }));
+    };
+
+    initParticles();
+
+    const hexToRgb = (hex: string) => {
+      const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return result
+        ? {
+            r: parseInt(result[1], 16),
+            g: parseInt(result[2], 16),
+            b: parseInt(result[3], 16),
+          }
+        : { r: 108, g: 99, b: 255 };
+    };
+
+    const animate = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particlesRef.current.forEach((particle, i) => {
+        // Update position
+        particle.x += particle.vx;
+        particle.y += particle.vy;
+
+        // Bounce off edges
+        if (particle.x < 0 || particle.x > canvas.width) particle.vx *= -1;
+        if (particle.y < 0 || particle.y > canvas.height) particle.vy *= -1;
+
+        // Draw particle
+        const rgb = hexToRgb(particle.color);
+        ctx.beginPath();
+        ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},${particle.opacity})`;
+        ctx.fill();
+
+        // Connect nearby particles
+        particlesRef.current.slice(i + 1).forEach((other) => {
+          const dx = particle.x - other.x;
+          const dy = particle.y - other.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < 150) {
+            const alpha = (1 - dist / 150) * 0.15;
+            const rgb2 = hexToRgb(particle.color);
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(${rgb2.r},${rgb2.g},${rgb2.b},${alpha})`;
+            ctx.lineWidth = 0.5;
+            ctx.moveTo(particle.x, particle.y);
+            ctx.lineTo(other.x, other.y);
+            ctx.stroke();
+          }
+        });
+      });
+
+      animFrameRef.current = requestAnimationFrame(animate);
+    };
+
+    animate();
+
+    return () => {
+      window.removeEventListener("resize", resize);
+      cancelAnimationFrame(animFrameRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePos({ x: e.clientX, y: e.clientY });
+    };
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, []);
+
+  return (
+    <>
+      {/* Cursor Glow */}
+      <div
+        className="cursor-glow"
+        style={{
+          left: mousePos.x,
+          top: mousePos.y,
+        }}
+      />
+
+      {/* Grid Overlay */}
+      <div className="grid-overlay" />
+
+      {/* Canvas Particles */}
+      <canvas
+        ref={canvasRef}
+        className="fixed inset-0 pointer-events-none z-0"
+        style={{ opacity: 0.6 }}
+      />
+
+      {/* Aurora Blobs */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div className="aurora-blob aurora-1" />
+        <div className="aurora-blob aurora-2" />
+        <div className="aurora-blob aurora-3" />
+        <div className="aurora-blob aurora-4" />
+        <div className="aurora-blob aurora-5" />
+      </div>
+    </>
+  );
+}
+```
+
+---
+
+## 4. `components/ScrollProgress.tsx`
+
+```tsx
+"use client";
+
+import { useEffect, useState } from "react";
+
+export default function ScrollProgress() {
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const total =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const current = window.scrollY;
+      setProgress((current / total) * 100);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  return (
+    <div
+      className="scroll-progress"
+      style={{ width: `${progress}%` }}
+    />
+  );
+}
+```
+
+---
+
+## 5. `components/Navbar.tsx`
+
+```tsx
+"use client";
+
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  MapPin,
+  Bell,
+  MessageSquare,
+  Menu,
+  X,
+  Briefcase,
+  ShoppingBag,
+  Home,
+  Users,
+  Star,
+  ChevronDown,
+} from "lucide-react";
+
+const navLinks = [
+  {
+    label: "Jobs",
+    href: "/jobs",
+    icon: <Briefcase size={16} />,
+    submenu: [
+      { label: "Browse Jobs", href: "/jobs" },
+      { label: "Post a Job", href: "/jobs/post" },
+      { label: "My Applications", href: "/applications" },
+    ],
+  },
+  {
+    label: "Businesses",
+    href: "/businesses",
+    icon: <Home size={16} />,
+    submenu: [
+      { label: "All Businesses", href: "/businesses" },
+      { label: "Food & Restaurants", href: "/businesses/food" },
+      { label: "Medical & Pharmacy", href: "/businesses/medical" },
+    ],
+  },
+  {
+    label: "Services",
+    href: "/services",
+    icon: <Star size={16} />,
+    submenu: [
+      { label: "Home Services", href: "/services/home" },
+      { label: "Professional", href: "/services/professional" },
+    ],
+  },
+  { label: "Products", href: "/products", icon: <ShoppingBag size={16} /> },
+  { label: "Community", href: "/community", icon: <Users size={16} /> },
+];
+
+export default function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  return (
+    <>
+      <motion.nav
+        initial={{ y: -100, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+        className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+        style={{
+          background: scrolled
+            ? "rgba(10, 10, 15, 0.85)"
+            : "transparent",
+          backdropFilter: scrolled ? "blur(20px)" : "none",
+          borderBottom: scrolled
+            ? "1px solid rgba(108, 99, 255, 0.1)"
+            : "none",
+        }}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            {/* Logo */}
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              className="flex items-center gap-2 cursor-pointer"
+            >
+              <div
+                className="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-bold"
+                style={{
+                  background: "linear-gradient(135deg, #6C63FF, #FF6584)",
+                  boxShadow: "0 0 20px rgba(108,99,255,0.5)",
+                }}
+              >
+                L
+              </div>
+              <span className="text-lg font-bold gradient-text">
+                LocalConnect
+              </span>
+              <span
+                className="text-xs px-2 py-0.5 rounded-full font-medium"
+                style={{
+                  background: "rgba(108,99,255,0.15)",
+                  border: "1px solid rgba(108,99,255,0.3)",
+                  color: "#6C63FF",
+                }}
+              >
+                Pro
+              </span>
+            </motion.div>
+
+            {/* Location Picker */}
+            <div
+              className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl cursor-pointer transition-all"
+              style={{
+                background: "rgba(255,255,255,0.04)",
+                border: "1px solid rgba(255,255,255,0.08)",
+              }}
+            >
+              <MapPin size={14} className="text-purple-400" />
+              <span className="text-sm text-gray-300">Narasaraopeta</span>
+              <ChevronDown size={14} className="text-gray-500" />
+            </div>
+
+            {/* Nav Links */}
+            <div className="hidden lg:flex items-center gap-1">
+              {navLinks.map((link) => (
+                <div
+                  key={link.label}
+                  className="relative"
+                  onMouseEnter={() => setActiveDropdown(link.label)}
+                  onMouseLeave={() => setActiveDropdown(null)}
+                >
+                  <motion.a
+                    href={link.href}
+                    whileHover={{ y: -1 }}
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white transition-all"
+                    style={{
+                      background:
+                        activeDropdown === link.label
+                          ? "rgba(108,99,255,0.1)"
+                          : "transparent",
+                    }}
+                  >
+                    {link.icon}
+                    {link.label}
+                    {link.submenu && (
+                      <ChevronDown
+                        size={12}
+                        className="text-gray-500 transition-transform"
+                        style={{
+                          transform:
+                            activeDropdown === link.label
+                              ? "rotate(180deg)"
+                              : "rotate(0deg)",
+                        }}
+                      />
+                    )}
+                  </motion.a>
+
+                  {/* Dropdown */}
+                  <AnimatePresence>
+                    {link.submenu && activeDropdown === link.label && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 10 }}
+                        transition={{ duration: 0.2 }}
+                        className="absolute top-full left-0 mt-2 w-52 rounded-2xl overflow-hidden"
+                        style={{
+                          background: "rgba(15, 15, 26, 0.95)",
+                          border: "1px solid rgba(108,99,255,0.2)",
+                          backdropFilter: "blur(20px)",
+                          boxShadow: "0 20px 60px rgba(0,0,0,0.5)",
+                        }}
+                      >
+                        {link.submenu.map((item) => (
+                          <a
+                            key={item.label}
+                            href={item.href}
+                            className="block px-4 py-3 text-sm text-gray-300 hover:text-white hover:bg-white/5 transition-all"
+                          >
+                            {item.label}
+                          </a>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              ))}
+            </div>
+
+            {/* Right Side */}
+            <div className="flex items-center gap-2">
+              {/* Icons */}
+              <div className="hidden md:flex items-center gap-1">
+                {[Bell, MessageSquare].map((Icon, i) => (
+                  <motion.button
+                    key={i}
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                    className="relative p-2 rounded-xl text-gray-400 hover:text-white transition-colors"
+                    style={{ background: "rgba(255,255,255,0.04)" }}
+                  >
+                    <Icon size={18} />
+                    <span
+                      className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full"
+                      style={{ background: "#FF6584" }}
+                    />
+                  </motion.button>
+                ))}
+              </div>
+
+              {/* Post Job Button */}
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="hidden md:flex btn-primary text-sm py-2 px-4"
+                style={{ padding: "8px 20px", fontSize: "13px" }}
+              >
+                Post a Job
+              </motion.button>
+
+              {/* User Avatar */}
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                className="relative cursor-pointer"
+              >
+                <div
+                  className="w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold"
+                  style={{
+                    background: "linear-gradient(135deg, #6C63FF, #FF6584)",
+                  }}
+                >
+                  S
+                </div>
+                <span
+                  className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2"
+                  style={{
+                    background: "#43E97B",
+                    borderColor: "#0A0A0F",
+                  }}
+                />
+              </motion.div>
+
+              {/* Mobile Menu Button */}
+              <motion.button
+                whileTap={{ scale: 0.9 }}
+                onClick={() => setMobileOpen(!mobileOpen)}
+                className="lg:hidden p-2 rounded-xl text-gray-400"
+                style={{ background: "rgba(255,255,255,0.04)" }}
+              >
+                {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+              </motion.button>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Menu */}
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="lg:hidden overflow-hidden"
+              style={{
+                background: "rgba(10, 10, 15, 0.98)",
+                backdropFilter: "blur(20px)",
+                borderTop: "1px solid rgba(108,99,255,0.1)",
+              }}
+            >
+              <div className="px-4 py-4 space-y-1">
+                {navLinks.map((link, i) => (
+                  <motion.a
+                    key={link.label}
+                    href={link.href}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.05 }}
+                    className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition-all"
+                  >
+                    {link.icon}
+                    {link.label}
+                  </motion.a>
+                ))}
+                <div className="pt-2 pb-1">
+                  <button className="btn-primary w-full">Post a Job</button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.nav>
+
+      {/* Mobile Bottom Nav */}
+      <div className="bottom-nav lg:hidden">
+        <div className="flex justify-around">
+          {[
+            { icon: Home, label: "Home", href: "/" },
+            { icon: Briefcase, label: "Jobs", href: "/jobs" },
+            { icon: ShoppingBag, label: "Shop", href: "/products" },
+            { icon: MessageSquare, label: "Chat", href: "/messages" },
+            { icon: Users, label: "Profile", href: "/profile" },
+          ].map(({ icon: Icon, label, href }) => (
+            <a
+              key={label}
+              href={href}
+              className="flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition-all"
+            >
+              <Icon size={20} className="text-gray-400" />
+              <span className="text-xs text-gray-500">{label}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+```
+
+---
+
+## 6. `components/HeroSection.tsx`
+
+```tsx
+"use client";
+
+import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
+import {
+  Search,
+  MapPin,
+  Briefcase,
+  ArrowRight,
+  Play,
+  TrendingUp,
+  Shield,
+  Zap,
+} from "lucide-react";
+
+const typewriterTexts = [
+  "Find Part-time Jobs Near You",
+  "Connect with Local Businesses",
+  "Book Home Services Instantly",
+  "Buy & Sell Local Products",
+  "Discover Local Opportunities",
+];
+
+export default function HeroSection() {
+  const [currentText, setCurrentText] = useState(0);
+  const [displayText, setDisplayText] = useState("");
+  const [isTyping, setIsTyping] = useState(true);
+  const [charIndex, setCharIndex] = useState(0);
+
+  useEffect(() => {
+    const text = typewriterTexts[currentText];
+
+    if (isTyping) {
+      if (charIndex < text.length) {
+        const timeout = setTimeout(() => {
+          setDisplayText((prev) => prev + text[charIndex]);
+          setCharIndex((prev) => prev + 1);
+        }, 60);
+        return () => clearTimeout(timeout);
+      } else {
+        setTimeout(() => setIsTyping(false), 2000);
+      }
+    } else {
+      if (charIndex > 0) {
+        const timeout = setTimeout(() => {
+          setDisplayText((prev) => prev.slice(0, -1));
+          setCharIndex((prev) => prev - 1);
+        }, 30);
+        return () => clearTimeout(timeout);
+      } else {
+        setCurrentText((prev) => (prev + 1) % typewriterTexts.length);
+        setIsTyping(true);
+      }
+    }
+  }, [charIndex, isTyping, currentText]);
+
+  const stats = [
+    { value: "2,000+", label: "Active Workers", icon: <Briefcase size={14} /> },
+    { value: "500+", label: "Businesses", icon: <TrendingUp size={14} /> },
+    { value: "1,500+", label: "Jobs Posted", icon: <Zap size={14} /> },
+    { value: "4.9★", label: "User Rating", icon: <Shield size={14} /> },
+  ];
+
+  const categories = [
+    "🍽️ Catering",
+    "🏥 Medical",
+    "🏗️ Construction",
+    "📚 Teaching",
+    "🚗 Transport",
+    "⚡ Electrician",
+  ];
+
+  return (
+    <section
+      className="relative min-h-screen flex flex-col items-center justify-center px-4 pt-20 pb-10"
+      style={{ zIndex: 1 }}
+    >
+      {/* Badge */}
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2, duration: 0.6 }}
+        className="flex items-center gap-2 px-4 py-2 rounded-full mb-6 pulse-badge"
+        style={{
+          background: "rgba(108,99,255,0.1)",
+          border: "1px solid rgba(108,99,255,0.3)",
+        }}
+      >
+        <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+        <span className="text-sm text-gray-300 font-medium">
+          🚀 #1 Hyper-Local Platform in Narasaraopeta
+        </span>
+        <span
+          className="text-xs px-2 py-0.5 rounded-full font-semibold"
+          style={{ background: "rgba(67,233,123,0.2)", color: "#43E97B" }}
+        >
+          LIVE
+        </span>
+      </motion.div>
+
+      {/* Main Heading */}
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3, duration: 0.8 }}
+        className="text-center max-w-5xl mx-auto mb-4"
+      >
+        <h1
+          className="font-black leading-tight mb-4"
+          style={{
+            fontSize: "clamp(2.2rem, 6vw, 5rem)",
+            letterSpacing: "-2px",
+          }}
+        >
+          <span className="text-white">Your Local Community,</span>
+          <br />
+          <span className="gradient-text">Digitally Connected</span>
+        </h1>
+      </motion.div>
+
+      {/* Typewriter */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.5 }}
+        className="h-8 flex items-center gap-1 mb-6"
+      >
+        <span className="text-lg text-gray-300 font-medium">{displayText}</span>
+        <span
+          className="w-0.5 h-5 rounded-full"
+          style={{
+            background: "#6C63FF",
+            animation: "blink 1s step-end infinite",
+          }}
+        />
+      </motion.div>
+
+      {/* Subtitle */}
+      <motion.p
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.6 }}
+        className="text-gray-400 text-center max-w-2xl mb-8 leading-relaxed"
+        style={{ fontSize: "clamp(0.9rem, 2vw, 1.1rem)" }}
+      >
+        One platform for everything local — Jobs, Businesses, Services, Products,
+        Real Estate, Transport, Education & more. Start earning or growing today.
+      </motion.p>
+
+      {/* Search Bar */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.7 }}
+        className="w-full max-w-2xl mb-8"
+      >
+        <div
+          className="flex items-center gap-3 p-2 rounded-2xl"
+          style={{
+            background: "rgba(255,255,255,0.05)",
+            border: "1px solid rgba(108,99,255,0.3)",
+            boxShadow: "0 0 40px rgba(108,99,255,0.1)",
+          }}
+        >
+          <div className="flex items-center gap-2 flex-1 px-3">
+            <Search size={18} className="text-gray-400 shrink-0" />
+            <input
+              type="text"
+              placeholder="Search jobs, businesses, services..."
+              className="glass-input border-none bg-transparent p-0 text-sm"
+              style={{
+                boxShadow: "none",
+                background: "transparent",
+              }}
+            />
+          </div>
+          <div
+            className="flex items-center gap-2 px-3 border-l"
+            style={{ borderColor: "rgba(255,255,255,0.1)" }}
+          >
+            <MapPin size={16} className="text-purple-400" />
+            <select
+              className="bg-transparent text-gray-300 text-sm border-none outline-none cursor-pointer"
+            >
+              <option value="" style={{ background: "#0F0F1A" }}>
+                Narasaraopeta
+              </option>
+              <option value="" style={{ background: "#0F0F1A" }}>
+                Guntur
+              </option>
+              <option value="" style={{ background: "#0F0F1A" }}>
+                Palnadu
+              </option>
+            </select>
+          </div>
+          <motion.button
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            className="btn-primary shrink-0"
+            style={{ padding: "10px 24px", fontSize: "14px" }}
+          >
+            Search
+          </motion.button>
+        </div>
+
+        {/* Quick Categories */}
+        <div className="flex flex-wrap gap-2 mt-3 justify-center">
+          {categories.map((cat) => (
+            <motion.button
+              key={cat}
+              whileHover={{ scale: 1.05, y: -1 }}
+              whileTap={{ scale: 0.95 }}
+              className="text-xs px-3 py-1.5 rounded-full text-gray-400 hover:text-white transition-all cursor-pointer"
+              style={{
+                background: "rgba(255,255,255,0.04)",
+                border: "1px solid rgba(255,255,255,0.08)",
+              }}
+            >
+              {cat}
+            </motion.button>
+          ))}
+        </div>
+      </motion.div>
+
+      {/* CTA Buttons */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.8 }}
+        className="flex flex-col sm:flex-row gap-3 mb-12"
+      >
+        <motion.button
+          whileHover={{ scale: 1.05, y: -2 }}
+          whileTap={{ scale: 0.95 }}
+          className="btn-primary flex items-center gap-2"
+        >
+          <Briefcase size={18} />
+          Find Jobs Near Me
+          <ArrowRight size={16} />
+        </motion.button>
+        <motion.button
+          whileHover={{ scale: 1.05, y: -2 }}
+          whileTap={{ scale: 0.95 }}
+          className="btn-secondary flex items-center gap-2"
+        >
+          <Play size={16} />
+          Watch How It Works
+        </motion.button>
+      </motion.div>
+
+      {/* Stats Row */}
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 1, duration: 0.6 }}
+        className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-2xl"
+      >
+        {stats.map((stat, i) => (
+          <motion.div
+            key={stat.label}
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 1 + i * 0.1 }}
+            whileHover={{ y: -4 }}
+            className="glass-card p-4 text-center"
+          >
+            <div
+              className="flex items-center justify-center gap-1 text-xs mb-1"
+              style={{ color: "#6C63FF" }}
+            >
+              {stat.icon}
+              <span>{stat.label}</span>
+            </div>
+            <div className="text-xl font-bold text-white">{stat.value}</div>
+          </motion.div>
+        ))}
+      </motion.div>
+
+      {/* Scroll Indicator */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.5 }}
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+      >
+        <span className="text-xs text-gray-600">Scroll to explore</span>
+        <motion.div
+          animate={{ y: [0, 8, 0] }}
+          transition={{ repeat: Infinity, duration: 1.5 }}
+          className="w-5 h-8 rounded-full border border-gray-700 flex items-start justify-center pt-1.5"
+        >
+          <div className="w-1 h-2 rounded-full bg-purple-500" />
+        </motion.div>
+      </motion.div>
+    </section>
+  );
+}
+```
+
+---
+
+## 7. `components/CategorySection.tsx`
+
+```tsx
+"use client";
+
+import { motion } from "framer-motion";
+import { useInView } from "react-intersection-observer";
+
+const categories = [
+  {
+    icon: "🍽️",
+    label: "Catering & Events",
+    count: "120+ Jobs",
+    gradient: "linear-gradient(135deg, #FF6584, #FF8E53)",
+    glow: "rgba(255,101,132,0.3)",
+    href: "/jobs?category=catering",
+  },
+  {
+    icon: "🏥",
+    label: "Medical & Pharmacy",
+    count: "85+ Jobs",
+    gradient: "linear-gradient(135deg, #43E97B, #38F9D7)",
+    glow: "rgba(67,233,123,0.3)",
+    href: "/jobs?category=medical",
+  },
+  {
+    icon: "🏗️",
+    label: "Construction",
+    count: "200+ Jobs",
+    gradient: "linear-gradient(135deg, #4FACFE, #00F2FE)",
+    glow: "rgba(79,172,254,0.3)",
+    href: "/jobs?category=construction",
+  },
+  {
+    icon: "🛒",
+    label: "Retail & Grocery",
+    count: "150+ Jobs",
+    gradient: "linear-gradient(135deg, #FFD700, #FF8C00)",
+    glow: "rgba(255,215,0,0.3)",
+    href: "/jobs?category=retail",
+  },
+  {
+    icon: "📚",
+    label: "Education & Coaching",
+    count: "60+ Jobs",
+    gradient: "linear-gradient(135deg, #6C63FF, #4FACFE)",
+    glow: "rgba(108,99,255,0.3)",
+    href: "/jobs?category=education",
+  },
+  {
+    icon: "🚗",
+    label: "Transport & Delivery",
+    count: "90+ Jobs",
+    gradient: "linear-gradient(135deg, #F093FB, #F5576C)",
+    glow: "rgba(240,147,251,0.3)",
+    href: "/jobs?category=transport",
+  },
+  {
+    icon: "🏠",
+    label: "Real Estate",
+    count: "45+ Listings",
+    gradient: "linear-gradient(135deg, #4776E6, #8E54E9)",
+    glow: "rgba(142,84,233,0.3)",
+    href: "/properties",
+  },
+  {
+    icon: "💇",
+    label: "Beauty & Salon",
+    count: "55+ Services",
+    gradient: "linear-gradient(135deg, #FF6CAB, #FF8177)",
+    glow: "rgba(255,108,171,0.3)",
+    href: "/services?category=beauty",
+  },
+  {
+    icon: "⚡",
+    label: "Electrician & Plumber",
+    count: "75+ Services",
+    gradient: "linear-gradient(135deg, #F7971E, #FFD200)",
+    glow: "rgba(247,151,30,0.3)",
+    href: "/services?category=electrical",
+  },
+  {
+    icon: "🎭",
+    label: "Events & Entertainment",
+    count: "30+ Listings",
+    gradient: "linear-gradient(135deg, #DA22FF, #9733EE)",
+    glow: "rgba(218,34,255,0.3)",
+    href: "/events",
+  },
+  {
+    icon: "🌾",
+    label: "Agriculture",
+    count: "40+ Jobs",
+    gradient: "linear-gradient(135deg, #56AB2F, #A8E063)",
+    glow: "rgba(86,171,47,0.3)",
+    href: "/jobs?category=agriculture",
+  },
+  {
+    icon: "💻",
+    label: "Tech & Computer",
+    count: "35+ Services",
+    gradient: "linear-gradient(135deg, #2C3E50, #4CA1AF)",
+    glow: "rgba(76,161,175,0.3)",
+    href: "/services?category=tech",
+  },
+];
+
+function CategoryCard({
+  category,
+  index,
+}: {
+  category: (typeof categories)[0];
+  index: number;
+}) {
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [isHovered, setIsHovered] = useState(false);
+  const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.1 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setMousePos({
+      x: ((e.clientX - rect.left) / rect.width - 0.5) * 15,
+      y: ((e.clientY - rect.top) / rect.height - 0.5) * 15,
+    });
+  };
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 30 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ delay: index * 0.05, duration: 0.5 }}
+      whileHover={{
+        rotateX: -mousePos.y,
+        rotateY: mousePos.x,
+        z: 50,
+      }}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => {
+        setIsHovered(false);
+        setMousePos({ x: 0, y: 0 });
+      }}
+      className="category-card cursor-pointer"
+      style={{ transformStyle: "preserve-3d", perspective: "1000px" }}
+    >
+      <a
+        href={category.href}
+        className="block p-5 rounded-2xl h-full"
+        style={{
+          background: isHovered
+            ? "rgba(255,255,255,0.07)"
+            : "rgba(255,255,255,0.03)",
+          border: isHovered
+            ? `1px solid ${category.glow.replace("0.3", "0.6")}`
+            : "1px solid rgba(255,255,255,0.08)",
+          boxShadow: isHovered
+            ? `0 0 40px ${category.glow}, 0 20px 60px rgba(0,0,0,0.4)`
+            : "0 8px 32px rgba(0,0,0,0.2)",
+          transition: "all 0.3s cubic-bezier(0.4,0,0.2,1)",
+        }}
+      >
+        {/* Icon */}
+        <div
+          className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl mb-3"
+          style={{
+            background: category.gradient,
+            boxShadow: isHovered ? `0 0 30px ${category.glow}` : "none",
+            transition: "box-shadow 0.3s",
+          }}
+        >
+          {category.icon}
+        </div>
+
+        {/* Label */}
+        <h3 className="text-white font-semibold text-sm mb-1 leading-snug">
+          {category.label}
+        </h3>
+
+        {/* Count */}
+        <span
+          className="text-xs font-medium"
+          style={{ color: category.glow.replace("rgba", "rgba").replace("0.3", "1") }}
+        >
+          {category.count}
+        </span>
+
+        {/* Arrow on hover */}
+        <motion.div
+          initial={{ opacity: 0, x: -5 }}
+          animate={{ opacity: isHovered ? 1 : 0, x: isHovered ? 0 : -5 }}
+          className="mt-2 text-xs text-gray-400"
+        >
+          Explore →
+        </motion.div>
+      </a>
+    </motion.div>
+  );
+}
+
+// Fix: add useState import
+import { useState } from "react";
+
+export default function CategorySection() {
+  const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.1 });
+
+  return (
+    <section className="py-20 px-4 relative z-10">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <motion.div
+          ref={ref}
+          initial={{ opacity: 0, y: 30 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          className="text-center mb-12"
+        >
+          <div
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium mb-4"
+            style={{
+              background: "rgba(108,99,255,0.1)",
+              border: "1px solid rgba(108,99,255,0.3)",
+              color: "#6C63FF",
+            }}
+          >
+            🗂️ Browse Categories
+          </div>
+          <h2
+            className="font-black text-white mb-3"
+            style={{ fontSize: "clamp(1.8rem, 4vw, 3rem)", letterSpacing: "-1px" }}
+          >
+            Every Business,{" "}
+            <span className="gradient-text">Every Opportunity</span>
+          </h2>
+          <p className="text-gray-400 max-w-xl mx-auto">
+            From daily wage work to professional services — find exactly
+            what you need in your local area.
+          </p>
+        </motion.div>
+
+        {/* Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
+          {categories.map((cat, i) => (
+            <CategoryCard key={cat.label} category={cat} index={i} />
+          ))}
+        </div>
+
+        {/* View All */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={inView ? { opacity: 1 } : {}}
+          transition={{ delay: 0.6 }}
+          className="text-center mt-8"
+        >
+          <motion.a
+            href="/categories"
+            whileHover={{ scale: 1.03, y: -2 }}
+            whileTap={{ scale: 0.97 }}
+            className="btn-secondary inline-flex items-center gap-2"
+          >
+            View All Categories
+            <span>→</span>
+          </motion.a>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+## 8. `components/JobsSection.tsx`
+
+```tsx
+"use client";
+
+import { motion } from "framer-motion";
+import { useInView } from "react-intersection-observer";
+import {
+  MapPin,
+  Clock,
+  Bookmark,
+  BookmarkCheck,
+  Zap,
+  Star,
+  Phone,
+} from "lucide-react";
+import { useState } from "react";
+
+const jobs = [
+  {
+    id: 1,
+    title: "Catering Helper — Wedding Event",
+    employer: "Srinivas Events",
+    avatar: "SE",
+    avatarGrad: "linear-gradient(135deg, #FF6584, #FF8E53)",
+    category: "Catering",
+    location: "Narasaraopeta",
+    timing: "6 PM – 11 PM",
+    pay: "₹600/day",
+    payColor: "#FFD700",
+    isUrgent: true,
+    isVerified: true,
+    rating: 4.8,
+    type: "Part-time",
+    posted: "2 hours ago",
+    borderColor: "#FF6584",
+  },
+  {
+    id: 2,
+    title: "Medical Shop Assistant",
+    employer: "Ravi Medicals",
+    avatar: "RM",
+    avatarGrad: "linear-gradient(135deg, #43E97B, #38F9D7)",
+    category: "Medical",
+    location: "Palnadu",
+    timing: "9 AM – 2 PM",
+    pay: "₹400/day",
+    payColor: "#43E97B",
+    isUrgent: false,
+    isVerified: true,
+    rating: 4.5,
+    type: "Part-time",
+    posted: "5 hours ago",
+    borderColor: "#43E97B",
+  },
+  {
+    id: 3,
+    title: "Construction Labour — Marble Work",
+    employer: "Krishna Builders",
+    avatar: "KB",
+    avatarGrad: "linear-gradient(135deg, #4FACFE, #00F2FE)",
+    category: "Construction",
+    location: "Guntur",
+    timing: "8 AM – 5 PM",
+    pay: "₹800/day",
+    payColor: "#4FACFE",
+    isUrgent: true,
+    isVerified: false,
+    rating: 4.2,
+    type: "Daily Wage",
+    posted: "1 day ago",
+    borderColor: "#4FACFE",
+  },
+  {
+    id: 4,
+    title: "Hotel Receptionist — Evening Shift",
+    employer: "Grand Palace Hotel",
+    avatar: "GP",
+    avatarGrad: "linear-gradient(135deg, #6C63FF, #4FACFE)",
+    category: "Hotel",
+    location: "Narasaraopeta",
+    timing: "4 PM – 10 PM",
+    pay: "₹500/day",
+    payColor: "#6C63FF",
+    isUrgent: false,
+    isVerified: true,
+    rating: 4.9,
+    type: "Part-time",
+    posted: "3 hours ago",
+    borderColor: "#6C63FF",
+  },
+  {
+    id: 5,
+    title: "Data Entry Operator",
+    employer: "LocalBiz Pvt Ltd",
+    avatar: "LB",
+    avatarGrad: "linear-gradient(135deg, #F093FB, #F5576C)",
+    category: "Computer",
+    location: "Remote",
+    timing: "Flexible",
+    pay: "₹300/day",
+    payColor: "#F093FB",
+    isUrgent: false,
+    isVerified: true,
+    rating: 4.6,
+    type: "Remote",
+    posted: "6 hours ago",
+    borderColor: "#F093FB",
+  },
+  {
+    id: 6,
+    title: "Delivery Boy — Grocery Shop",
+    employer: "Fresh Mart",
+    avatar: "FM",
+    avatarGrad: "linear-gradient(135deg, #FFD700, #FF8C00)",
+    category: "Delivery",
+    location: "Narasaraopeta",
+    timing: "7 AM – 12 PM",
+    pay: "₹350/day",
+    payColor: "#FFD700",
+    isUrgent: true,
+    isVerified: false,
+    rating: 4.0,
+    type: "Part-time",
+    posted: "Just now",
+    borderColor: "#FFD700",
+  },
+];
+
+function JobCard({ job, index }: { job: (typeof jobs)[0]; index: number }) {
+  const [saved, setSaved] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.1 });
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 30 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ delay: index * 0.08, duration: 0.5 }}
+      whileHover={{ y: -6 }}
+      onHoverStart={() => setIsHovered(true)}
+      onHoverEnd={() => setIsHovered(false)}
+      className="relative rounded-2xl overflow-hidden cursor-pointer"
+      style={{
+        background: isHovered ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.03)",
+        border: isHovered
+          ? `1px solid ${job.borderColor}60`
+          : "1px solid rgba(255,255,255,0.08)",
+        boxShadow: isHovered
+          ? `0 0 30px ${job.borderColor}25, 0 20px 60px rgba(0,0,0,0.4)`
+          : "0 8px 32px rgba(0,0,0,0.2)",
+        backdropFilter: "blur(20px)",
+        transition: "all 0.3s cubic-bezier(0.4,0,0.2,1)",
+      }}
+    >
+      {/* Left Border */}
+      <div
+        className="absolute left-0 top-0 bottom-0 w-1 rounded-l-2xl"
+        style={{ background: job.borderColor }}
+      />
+
+      <div className="p-5 pl-6">
+        {/* Top Row */}
+        <div className="flex items-start justify-between mb-3">
+          <div className="flex items-center gap-3">
+            {/* Avatar */}
+            <div
+              className="w-11 h-11 rounded-xl flex items-center justify-center text-sm font-bold text-white shrink-0"
+              style={{
+                background: job.avatarGrad,
+                boxShadow: isHovered ? `0 0 20px ${job.borderColor}50` : "none",
+                transition: "box-shadow 0.3s",
+              }}
+            >
+              {job.avatar}
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-white text-xs font-medium">
+                  {job.employer}
+                </span>
+                {job.isVerified && (
+                  <span className="text-blue-400 text-xs">✓</span>
+                )}
+              </div>
+              <div className="flex items-center gap-1 mt-0.5">
+                <Star size={10} className="text-yellow-400 fill-yellow-400" />
+                <span className="text-xs text-gray-500">{job.rating}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Bookmark */}
+          <motion.button
+            whileHover={{ scale: 1.2 }}
+            whileTap={{ scale: 0.8 }}
+            onClick={(e) => {
+              e.preventDefault();
+              setSaved(!saved);
+            }}
+            className="p-1.5 rounded-lg transition-colors"
+            style={{
+              color: saved ? "#6C63FF" : "#4A5568",
+              background: saved ? "rgba(108,99,255,0.1)" : "transparent",
+            }}
+          >
+            {saved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
+          </motion.button>
+        </div>
+
+        {/* Title */}
+        <h3 className="text-white font-semibold text-base mb-3 leading-snug">
+          {job.title}
+        </h3>
+
+        {/* Tags */}
+        <div className="flex flex-wrap gap-1.5 mb-3">
+          {job.isUrgent && (
+            <span className="tag-pill tag-urgent">
+              <Zap size={10} />
+              Urgent
+            </span>
+          )}
+          <span className="tag-pill tag-parttime">{job.type}</span>
+          <span className="tag-pill tag-pay">💰 {job.pay}</span>
+          <span
+            className="tag-pill"
+            style={{
+              background: "rgba(67,233,123,0.1)",
+              color: "#43E97B",
+              border: "1px solid rgba(67,233,123,0.2)",
+            }}
+          >
+            🟢 Open
+          </span>
+        </div>
+
+        {/* Info Row */}
+        <div className="flex items-center gap-4 mb-4 text-xs text-gray-500">
+          <span className="flex items-center gap-1">
+            <MapPin size={11} />
+            {job.location}
+          </span>
+          <span className="flex items-center gap-1">
+            <Clock size={11} />
+            {job.timing}
+          </span>
+          <span className="ml-auto">{job.posted}</span>
+        </div>
+
+        {/* Actions */}
+        <div className="flex gap-2">
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className="flex-1 btn-primary text-sm"
+            style={{ padding: "9px 16px", fontSize: "13px" }}
+          >
+            Apply Now
+          </motion.button>
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="p-2.5 rounded-xl transition-all"
+            style={{
+              background: "rgba(67,233,123,0.1)",
+              border: "1px solid rgba(67,233,123,0.2)",
+              color: "#43E97B",
+            }}
+          >
+            <Phone size={15} />
+          </motion.button>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+export default function JobsSection() {
+  const [activeFilter, setActiveFilter] = useState("All");
+  const { ref, inView } = useInView({ triggerOnce: true });
+
+  const filters = [
+    "All",
+    "Urgent",
+    "Part-time",
+    "Full-time",
+    "Remote",
+    "Daily Wage",
+  ];
+
+  return (
+    <section className="py-20 px-4 relative z-10">
+      <div className="section-divider mb-20" />
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
+          <motion.div
+            ref={ref}
+            initial={{ opacity: 0, x: -20 }}
+            animate={inView ? { opacity: 1, x: 0 } : {}}
+          >
+            <div
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium mb-3"
+              style={{
+                background: "rgba(255,101,132,0.1)",
+                border: "1px solid rgba(255,101,132,0.3)",
+                color: "#FF6584",
+              }}
+            >
+              💼 Latest Jobs
+            </div>
+            <h2
+              className="font-black text-white"
+              style={{
+                fontSize: "clamp(1.6rem, 3.5vw, 2.5rem)",
+                letterSpacing: "-1px",
+              }}
+            >
+              Jobs Near You,{" "}
+              <span className="gradient-text-pink">Posted Today</span>
+            </h2>
+          </motion.div>
+
+          <motion.a
+            href="/jobs"
+            initial={{ opacity: 0, x: 20 }}
+            animate={inView ? { opacity: 1, x: 0 } : {}}
+            whileHover={{ scale: 1.03 }}
+            className="btn-secondary text-sm shrink-0"
+            style={{ padding: "10px 20px" }}
+          >
+            View All Jobs →
+          </motion.a>
+        </div>
+
+        {/* Filter Tabs */}
+        <div className="flex gap-2 mb-6 overflow-x-auto pb-2 scrollbar-hide">
+          {filters.map((filter) => (
+            <motion.button
+              key={filter}
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => setActiveFilter(filter)}
+              className="shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition-all"
+              style={{
+                background:
+                  activeFilter === filter
+                    ? "linear-gradient(135deg, #6C63FF, #FF6584)"
+                    : "rgba(255,255,255,0.04)",
+                color: activeFilter === filter ? "white" : "#6B7280",
+                border:
+                  activeFilter === filter
+                    ? "none"
+                    : "1px solid rgba(255,255,255,0.08)",
+                boxShadow:
+                  activeFilter === filter
+                    ? "0 0 20px rgba(108,99,255,0.3)"
+                    : "none",
+              }}
+            >
+              {filter}
+            </motion.button>
+          ))}
+        </div>
+
+        {/* Jobs Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {jobs.map((job, i) => (
+            <JobCard key={job.id} job={job} index={i} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+## 9. `components/BusinessSection.tsx`
+
+```tsx
+"use client";
+
+import { motion } from "framer-motion";
+import { useInView } from "react-intersection-observer";
+import { MapPin, Star, Clock, ArrowRight, Phone } from "lucide-react";
+import { useState } from "react";
+
+const businesses = [
+  {
+    id: 1,
+    name: "Srinivas Multi Cuisine",
+    category: "Restaurant",
+    image: "🍛",
+    gradient: "linear-gradient(135deg, #FF6584, #FF8E53)",
+    rating: 4.8,
+    reviews: 234,
+    location: "Main Road, Narasaraopeta",
+    timing: "8 AM – 11 PM",
+    isOpen: true,
+    isVerified: true,
+    tags: ["Lunch", "Dinner", "Biryani"],
+    phone: "+91 98765 43210",
+  },
+  {
+    id: 2,
+    name: "City Medical Stores",
+    category: "Pharmacy",
+    image: "💊",
+    gradient: "linear-gradient(135deg, #43E97B, #38F9D7)",
+    rating: 4.6,
+    reviews: 189,
+    location: "Bus Stand, Palnadu",
+    timing: "7 AM – 10 PM",
+    isOpen: true,
+    isVerified: true,
+    tags: ["24x7", "Generic", "Delivery"],
+    phone: "+91 87654 32109",
+  },
+  {
+    id: 3,
+    name: "Krishna Hardware",
+    category: "Hardware Store",
+    image: "🔧",
+    gradient: "linear-gradient(135deg, #4FACFE, #00F2FE)",
+    rating: 4.4,
+    reviews: 112,
+    location: "Old Town, Narasaraopeta",
+    timing: "9 AM – 8 PM",
+    isOpen: false,
+    isVerified: false,
+    tags: ["Tools", "Plumbing", "Electrical"],
+    phone: "+91 76543 21098",
+  },
+  {
+    id: 4,
+    name: "Style Zone Salon",
+    category: "Beauty Salon",
+    image: "💇",
+    gradient: "linear-gradient(135deg, #F093FB, #F5576C)",
+    rating: 4.9,
+    reviews: 456,
+    location: "Temple Road, Guntur",
+    timing: "9 AM – 9 PM",
+    isOpen: true,
+    isVerified: true,
+    tags: ["Bridal", "Hair", "Skin"],
+    phone: "+91 65432 10987",
+  },
+];
+
+function BusinessCard({
+  business,
+  index,
+}: {
+  business: (typeof businesses)[0];
+  index: number;
+}) {
+  const [isHovered, setIsHovered] = useState(false);
+  const { ref, inView } = useInView({ triggerOnce: true });
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 30 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ delay: index * 0.1 }}
+      whileHover={{ y: -6 }}
+      onHoverStart={() => setIsHovered(true)}
+      onHoverEnd={() => setIsHovered(false)}
+      className="rounded-2xl overflow-hidden"
+      style={{
+        background: isHovered
+          ? "rgba(255,255,255,0.06)"
+          : "rgba(255,255,255,0.03)",
+        border: isHovered
+          ? "1px solid rgba(108,99,255,0.4)"
+          : "1px solid rgba(255,255,255,0.08)",
+        boxShadow: isHovered
+          ? "0 0 40px rgba(108,99,255,0.2), 0 20px 60px rgba(0,0,0,0.4)"
+          : "0 8px 32px rgba(0,0,0,0.2)",
+        backdropFilter: "blur(20px)",
+        transition: "all 0.3s cubic-bezier(0.4,0,0.2,1)",
+      }}
+    >
+      {/* Banner */}
+      <div
+        className="h-24 flex items-center justify-center text-5xl relative"
+        style={{ background: business.gradient }}
+      >
+        {business.image}
+        {/* Status Badge */}
+        <div
+          className="absolute top-3 right-3 px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1"
+          style={{
+            background: business.isOpen
+              ? "rgba(67,233,123,0.9)"
+              : "rgba(255,101,132,0.9)",
+            color: "white",
+            backdropFilter: "blur(10px)",
+          }}
+        >
+          <span
+            className="w-1.5 h-1.5 rounded-full bg-white"
+            style={{
+              animation: business.isOpen ? "pulse 1.5s infinite" : "none",
+            }}
+          />
+          {business.isOpen ? "Open" : "Closed"}
+        </div>
+        {business.isVerified && (
+          <div
+            className="absolute top-3 left-3 px-2 py-1 rounded-full text-xs font-semibold"
+            style={{
+              background: "rgba(79,172,254,0.9)",
+              color: "white",
+              backdropFilter: "blur(10px)",
+            }}
+          >
+            ✓ Verified
+          </div>
+        )}
+      </div>
+
+      <div className="p-4">
+        {/* Name & Category */}
+        <div className="mb-2">
+          <h3 className="text-white font-bold text-base">{business.name}</h3>
+          <span className="text-xs text-gray-500">{business.category}</span>
+        </div>
+
+        {/* Rating */}
+        <div className="flex items-center gap-1.5 mb-3">
+          <div className="flex">
+            {[...Array(5)].map((_, i) => (
+              <Star
+                key={i}
+                size={12}
+                className={
+                  i < Math.floor(business.rating)
+                    ? "text-yellow-400 fill-yellow-400"
+                    : "text-gray-600"
+                }
+              />
+            ))}
+          </div>
+          <span className="text-xs text-gray-400">
+            {business.rating} ({business.reviews})
+          </span>
+        </div>
+
+        {/* Info */}
+        <div className="space-y-1.5 mb-3">
+          <div className="flex items-center gap-2 text-xs text-gray-500">
+            <MapPin size={11} className="shrink-0" />
+            <span className="truncate">{business.location}</span>
+          </div>
+          <div className="flex items-center gap-2 text-xs text-gray-500">
+            <Clock size={11} className="shrink-0" />
+            {business.timing}
+          </div>
+        </div>
+
+        {/* Tags */}
+        <div className="flex flex-wrap gap-1 mb-4">
+          {business.tags.map((tag) => (
+            <span
+              key={tag}
+              className="text-xs px-2 py-0.5 rounded-full"
+              style={{
+                background: "rgba(108,99,255,0.1)",
+                color: "#6C63FF",
+                border: "1px solid rgba(108,99,255,0.2)",
+              }}
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+
+        {/* Actions */}
+        <div className="flex gap-2">
+          <motion.a
+            href={`/businesses/${business.id}`}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className="flex-1 btn-primary text-center text-xs flex items-center justify-center gap-1"
+            style={{ padding: "8px 12px", fontSize: "12px" }}
+          >
+            View Profile
+            <ArrowRight size={12} />
+          </motion.a>
+          <motion.a
+            href={`tel:${business.phone}`}
+            whileHover={{ scale: 1.05 }}
+            className="p-2.5 rounded-xl"
+            style={{
+              background: "rgba(67,233,123,0.1)",
+              border: "1px solid rgba(67,233,123,0.2)",
+              color: "#43E97B",
+            }}
+          >
+            <Phone size={14} />
+          </motion.a>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+export default function BusinessSection() {
+  const { ref, inView } = useInView({ triggerOnce: true });
+
+  return (
+    <section className="py-20 px-4 relative z-10">
+      <div className="section-divider mb-20" />
+      <div className="max-w-7xl mx-auto">
+        <div className="flex items-center justify-between mb-8">
+          <motion.div
+            ref={ref}
+            initial={{ opacity: 0, x: -20 }}
+            animate={inView ? { opacity: 1, x: 0 } : {}}
+          >
+            <div
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium mb-3"
+              style={{
+                background: "rgba(67,233,123,0.1)",
+                border: "1px solid rgba(67,233,123,0.3)",
+                color: "#43E97B",
+              }}
+            >
+              🏢 Local Businesses
+            </div>
+            <h2
+              className="font-black text-white"
+              style={{
+                fontSize: "clamp(1.6rem, 3.5vw, 2.5rem)",
+                letterSpacing: "-1px",
+              }}
+            >
+              Discover{" "}
+              <span className="gradient-text-purple">Trusted Businesses</span>
+            </h2>
+          </motion.div>
+          <motion.a
+            href="/businesses"
+            whileHover={{ scale: 1.03 }}
+            className="btn-secondary text-sm hidden md:flex items-center gap-2"
+            style={{ padding: "10px 20px" }}
+          >
+            All Businesses →
+          </motion.a>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {businesses.map((b, i) => (
+            <BusinessCard key={b.id} business={b} index={i} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+## 10. `components/StatsSection.tsx`
+
+```tsx
+"use client";
+
+import { motion } from "framer-motion";
+import { useInView } from "react-intersection-observer";
+import CountUp from "react-countup";
+
+const stats = [
+  {
+    value: 2000,
+    suffix: "+",
+    label: "Registered Workers",
+    icon: "👥",
+    gradient: "linear-gradient(135deg, #6C63FF, #4FACFE)",
+    glow: "rgba(108,99,255,0.3)",
+  },
+  {
+    value: 500,
+    suffix: "+",
+    label: "Active Businesses",
+    icon: "🏢",
+    gradient: "linear-gradient(135deg, #FF6584, #FF8E53)",
+    glow: "rgba(255,101,132,0.3)",
+  },
+  {
+    value: 1500,
+    suffix: "+",
+    label: "Jobs Posted",
+    icon: "💼",
+    gradient: "linear-gradient(135deg, #43E97B, #38F9D7)",
+    glow: "rgba(67,233,123,0.3)",
+  },
+  {
+    value: 98,
+    suffix: "%",
+    label: "Success Rate",
+    icon: "⭐",
+    gradient: "linear-gradient(135deg, #FFD700, #FF8C00)",
+    glow: "rgba(255,215,0,0.3)",
+  },
+  {
+    value: 50,
+    suffix: "+",
+    label: "Service Types",
+    icon: "🔧",
+    gradient: "linear-gradient(135deg, #F093FB, #F5576C)",
+    glow: "rgba(240,147,251,0.3)",
+  },
+  {
+    value: 4.9,
+    suffix: "★",
+    label: "Average Rating",
+    icon: "🏆",
+    gradient: "linear-gradient(135deg, #4776E6, #8E54E9)",
+    glow: "rgba(142,84,233,0.3)",
+  },
+];
+
+export default function StatsSection() {
+  const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.2 });
+
+  return (
+    <section className="py-20 px-4 relative z-10">
+      <div
+        className="max-w-7xl mx-auto rounded-3xl p-10 relative overflow-hidden"
+        style={{
+          background: "rgba(255,255,255,0.02)",
+          border: "1px solid rgba(108,99,255,0.15)",
+        }}
+      >
+        {/* Background Decoration */}
+        <div
+          className="absolute inset-0 rounded-3xl"
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 0%, rgba(108,99,255,0.08), transparent 70%)",
+          }}
+        />
+
+        <motion.div
+          ref={ref}
+          initial={{ opacity: 0, y: 20 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          className="text-center mb-10 relative z-10"
+        >
+          <h2
+            className="font-black text-white mb-2"
+            style={{
+              fontSize: "clamp(1.6rem, 3.5vw, 2.5rem)",
+              letterSpacing: "-1px",
+            }}
+          >
+            Platform Numbers That{" "}
+            <span className="gradient-text">Speak Volumes</span>
+          </h2>
+          <p className="text-gray-400 text-sm">
+            Real data from our growing local community
+          </p>
+        </motion.div>
+
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 relative z-10">
+          {stats.map((stat, i) => (
+            <motion.div
+              key={stat.label}
+              initial={{ opacity: 0, y: 30, scale: 0.9 }}
+              animate={inView ? { opacity: 1, y: 0, scale: 1 } : {}}
+              transition={{ delay: i * 0.1, duration: 0.5 }}
+              whileHover={{ y: -6 }}
+              className="glass-card p-5 text-center"
+              style={{
+                boxShadow: `0 0 0 1px rgba(255,255,255,0.05)`,
+              }}
+            >
+              {/* Icon */}
+              <div
+                className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3"
+                style={{
+                  background: stat.gradient,
+                  boxShadow: `0 0 20px ${stat.glow}`,
+                }}
+              >
+                {stat.icon}
+              </div>
+
+              {/* Value */}
+              <div
+                className="text-2xl font-black mb-1"
+                style={{
+                  background: stat.gradient,
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  backgroundClip: "text",
+                }}
+              >
+                {inView && (
+                  <CountUp
+                    end={stat.value}
+                    duration={2}
+                    decimals={stat.value === 4.9 ? 1 : 0}
+                    suffix={stat.suffix}
+                  />
+                )}
+              </div>
+
+              {/* Label */}
+              <p className="text-xs text-gray-400 font-medium leading-tight">
+                {stat.label}
+              </p>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+## 11. `components/FeaturesSection.tsx`
+
+```tsx
+"use client";
+
+import { motion } from "framer-motion";
+import { useInView } from "react-intersection-observer";
+
+const features = [
+  {
+    icon: "📍",
+    title: "Hyper-Local Discovery",
+    desc: "Find jobs and services within 5km, 10km, or 20km radius. See everything on an interactive map.",
+    gradient: "linear-gradient(135deg, #6C63FF, #4FACFE)",
+    glow: "rgba(108,99,255,0.2)",
+  },
+  {
+    icon: "🔔",
+    title: "Smart Instant Alerts",
+    desc: "Get notified immediately when a job matching your skills is posted in your area.",
+    gradient: "linear-gradient(135deg, #FF6584, #FF8E53)",
+    glow: "rgba(255,101,132,0.2)",
+  },
+  {
+    icon: "🏅",
+    title: "Trust Badge System",
+    desc: "Verified Student, Verified Business, and Top Worker badges for trust and credibility.",
+    gradient: "linear-gradient(135deg, #FFD700, #FF8C00)",
+    glow: "rgba(255,215,0,0.2)",
+  },
+  {
+    icon: "💬",
+    title: "Direct Connect",
+    desc: "One-click call or WhatsApp. No middlemen. Connect directly with employers and workers.",
+    gradient: "linear-gradient(135deg, #43E97B, #38F9D7)",
+    glow: "rgba(67,233,123,0.2)",
+  },
+  {
+    icon: "⭐",
+    title: "Rating & Reviews",
+    desc: "Build your reputation. Workers and employers rated after every job for maximum trust.",
+    gradient: "linear-gradient(135deg, #F093FB, #F5576C)",
+    glow: "rgba(240,147,251,0.2)",
+  },
+  {
+    icon: "📱",
+    title: "Works Offline Too",
+    desc: "Progressive Web App — works on any phone, even with slow internet. No app download needed.",
+    gradient: "linear-gradient(135deg, #4776E6, #8E54E9)",
+    glow: "rgba(142,84,233,0.2)",
+  },
+];
+
+export default function FeaturesSection() {
+  const { ref, inView } = useInView({ triggerOnce: true });
+
+  return (
+    <section className="py-20 px-4 relative z-10">
+      <div className="section-divider mb-20" />
+      <div className="max-w-7xl mx-auto">
+        <motion.div
+          ref={ref}
+          initial={{ opacity: 0, y: 30 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          className="text-center mb-12"
+        >
+          <div
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium mb-4"
+            style={{
+              background: "rgba(255,215,0,0.1)",
+              border: "1px solid rgba(255,215,0,0.3)",
+              color: "#FFD700",
+            }}
+          >
+            ✨ Why Choose Us
+          </div>
+          <h2
+            className="font-black text-white mb-3"
+            style={{
+              fontSize: "clamp(1.8rem, 4vw, 3rem)",
+              letterSpacing: "-1px",
+            }}
+          >
+            Built Different,{" "}
+            <span className="gradient-text">Built For You</span>
+          </h2>
+          <p className="text-gray-400 max-w-xl mx-auto">
+            Not just another job board. A complete local ecosystem designed for
+            small towns and real people.
+          </p>
+        </motion.div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {features.map((feature, i) => (
+            <motion.div
+              key={feature.title}
+              initial={{ opacity: 0, y: 30 }}
+              animate={inView ? { opacity: 1, y: 0 } : {}}
+              transition={{ delay: i * 0.1 }}
+              whileHover={{ y: -6 }}
+              className="glass-card p-6"
+            >
+              <div
+                className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl mb-4"
+                style={{
+                  background: feature.gradient,
+                  boxShadow: `0 0 30px ${feature.glow}`,
+                }}
+              >
+                {feature.icon}
+              </div>
+              <h3 className="text-white font-bold text-lg mb-2">
+                {feature.title}
+              </h3>
+              <p className="text-gray-400 text-sm leading-relaxed">
+                {feature.desc}
+              </p>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+## 12. `components/CTASection.tsx`
+
+```tsx
+"use client";
+
+import { motion } from "framer-motion";
+import { useInView } from "react-intersection-observer";
+import { ArrowRight, Briefcase, Store } from "lucide-react";
+
+export default function CTASection() {
+  const { ref, inView } = useInView({ triggerOnce: true });
+
+  return (
+    <section className="py-20 px-4 relative z-10">
+      <div className="section-divider mb-20" />
+      <div className="max-w-5xl mx-auto">
+        <motion.div
+          ref={ref}
+          initial={{ opacity: 0, y: 40 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          className="relative rounded-3xl p-10 md:p-16 text-center overflow-hidden"
+          style={{
+            background: "rgba(255,255,255,0.02)",
+            border: "1px solid rgba(108,99,255,0.2)",
+          }}
+        >
+          {/* Background Glow */}
+          <div
+            className="absolute inset-0 rounded-3xl"
+            style={{
+              background:
+                "radial-gradient(ellipse at 50% 0%, rgba(108,99,255,0.15), transparent 70%)",
+            }}
+          />
+
+          {/* Decorative Elements */}
+          <div
+            className="absolute -top-20 -left-20 w-40 h-40 rounded-full aurora-blob"
+            style={{
+              background: "radial-gradient(circle, #6C63FF, transparent)",
+            }}
+          />
+          <div
+            className="absolute -bottom-20 -right-20 w-40 h-40 rounded-full aurora-blob"
+            style={{
+              background: "radial-gradient(circle, #FF6584, transparent)",
+            }}
+          />
+
+          <div className="relative z-10">
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={inView ? { scale: 1, opacity: 1 } : {}}
+              transition={{ delay: 0.2 }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-6"
+              style={{
+                background: "rgba(108,99,255,0.15)",
+                border: "1px solid rgba(108,99,255,0.3)",
+                color: "#6C63FF",
+              }}
+            >
+              🚀 Join 2000+ People Already Using LocalConnect Pro
+            </motion.div>
+
+            <h2
+              className="font-black text-white mb-4"
+              style={{
+                fontSize: "clamp(2rem, 5vw, 3.5rem)",
+                letterSpacing: "-2px",
+              }}
+            >
+              Your Next Opportunity Is{" "}
+              <span className="gradient-text">Just One Click Away</span>
+            </h2>
+
+            <p className="text-gray-400 text-lg mb-10 max-w-2xl mx-auto">
+              Whether you want to earn extra income or grow your business —
+              LocalConnect Pro is the platform built for your local community.
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <motion.a
+                href="/register?type=worker"
+                whileHover={{ scale: 1.05, y: -3 }}
+                whileTap={{ scale: 0.95 }}
+                className="btn-primary flex items-center justify-center gap-2"
+              >
+                <Briefcase size={18} />
+                Find Work — I&apos;m a Worker
+                <ArrowRight size={16} />
+              </motion.a>
+
+              <motion.a
+                href="/register?type=employer"
+                whileHover={{ scale: 1.05, y: -3 }}
+                whileTap={{ scale: 0.95 }}
+                className="btn-secondary flex items-center justify-center gap-2"
+              >
+                <Store size={18} />
+                Post Jobs — I&apos;m an Employer
+                <ArrowRight size={16} />
+              </motion.a>
+            </div>
+
+            {/* Trust Indicators */}
+            <div className="flex flex-wrap items-center justify-center gap-6 mt-10 pt-8 border-t border-white/5">
+              {[
+                "✅ Free to Join",
+                "🔒 100% Secure",
+                "📱 Works on All Phones",
+                "🤝 No Commission",
+              ].map((item) => (
+                <span key={item} className="text-sm text-gray-500">
+                  {item}
+                </span>
+              ))}
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+## 13. `components/Footer.tsx`
+
+```tsx
+"use client";
+
+import { motion } from "framer-motion";
+
+export default function Footer() {
+  const links = {
+    Platform: ["Find Jobs", "Post a Job", "Browse Businesses", "Services", "Products"],
+    Categories: ["Catering", "Medical", "Construction", "Transport", "Education"],
+    Company: ["About Us", "Contact", "Privacy Policy", "Terms of Service"],
+    Support: ["Help Center", "Report Issue", "Community Forum", "WhatsApp Support"],
+  };
+
+  return (
+    <footer
+      className="relative z-10 mt-10 pt-16 pb-8 px-4"
+      style={{
+        borderTop: "1px solid rgba(108,99,255,0.1)",
+        background: "rgba(10,10,15,0.8)",
+        backdropFilter: "blur(20px)",
+      }}
+    >
+      <div className="max-w-7xl mx-auto">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
+          {/* Brand */}
+          <div className="col-span-2 md:col-span-1">
+            <div className="flex items-center gap-2 mb-4">
+              <div
+                className="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-bold text-white"
+                style={{
+                  background: "linear-gradient(135deg, #6C63FF, #FF6584)",
+                }}
+              >
+                L
+              </div>
+              <span className="font-bold gradient-text">LocalConnect Pro</span>
+            </div>
+            <p className="text-gray-500 text-sm leading-relaxed mb-4">
+              Connecting local communities. Find work, grow business, discover services.
+            </p>
+            <div className="flex gap-2">
+              {["📘", "📸", "🐦", "💬"].map((icon, i) => (
+                <motion.button
+                  key={i}
+                  whileHover={{ scale: 1.2, y: -2 }}
+                  className="w-8 h-8 rounded-xl flex items-center justify-center text-sm transition-all"
+                  style={{
+                    background: "rgba(255,255,255,0.05)",
+                    border: "1px solid rgba(255,255,255,0.08)",
+                  }}
+                >
+                  {icon}
+                </motion.button>
+              ))}
+            </div>
+          </div>
+
+          {/* Links */}
+          {Object.entries(links).map(([category, items]) => (
+            <div key={category}>
+              <h4 className="text-white font-semibold text-sm mb-4">
+                {category}
+              </h4>
+              <ul className="space-y-2">
+                {items.map((item) => (
+                  <li key={item}>
+                    <a
+                      href="#"
+                      className="text-gray-500 hover:text-gray-300 text-sm transition-colors"
+                    >
+                      {item}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        {/* Bottom */}
+        <div
+          className="flex flex-col md:flex-row items-center justify-between gap-4 pt-8"
+          style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}
+        >
+          <p className="text-gray-600 text-sm">
+            © 2026 LocalConnect Pro. Built for Narasaraopeta & beyond.
+          </p>
+          <div className="flex items-center gap-2 text-sm text-gray-600">
+            <span>Made with</span>
+            <span className="text-red-500">❤️</span>
+            <span>in Andhra Pradesh</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+```
+
+---
+
+## 14. `app/layout.tsx`
+
+```tsx
+import type { Metadata } from "next";
+import "./globals.css";
+import AnimatedBackground from "@/components/AnimatedBackground";
+import ScrollProgress from "@/components/ScrollProgress";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { Toaster } from "sonner";
+
+export const metadata: Metadata = {
+  title: "LocalConnect Pro — Find Local Jobs & Businesses",
+  description:
+    "Hyper-local platform connecting workers, students, businesses and services in your town. Find part-time jobs, local businesses, home services and more.",
+  keywords: "local jobs, part time jobs, narasaraopeta, local business, catering jobs",
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body style={{ background: "#0A0A0F", color: "#FFFFFF", minHeight: "100vh" }}>
+        {/* Scroll Progress Bar */}
+        <ScrollProgress />
+
+        {/* Animated Background — Behind Everything */}
+        <AnimatedBackground />
+
+        {/* Main Content */}
+        <div className="relative" style={{ zIndex: 2 }}>
+          <Navbar />
+          <main>{children}</main>
+          <Footer />
+        </div>
+
+        {/* Toast Notifications */}
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            style: {
+              background: "rgba(15, 15, 26, 0.95)",
+              border: "1px solid rgba(108, 99, 255, 0.3)",
+              color: "white",
+              backdropFilter: "blur(20px)",
+            },
+          }}
+        />
+      </body>
+    </html>
+  );
+}
+```
+
+---
+
+## 15. `app/page.tsx` — MAIN HOME PAGE
+
+```tsx
+import HeroSection from "@/components/HeroSection";
+import CategorySection from "@/components/CategorySection";
+import StatsSection from "@/components/StatsSection";
+import JobsSection from "@/components/JobsSection";
+import BusinessSection from "@/components/BusinessSection";
+import FeaturesSection from "@/components/FeaturesSection";
+import CTASection from "@/components/CTASection";
+
+export default function HomePage() {
+  return (
+    <>
+      <HeroSection />
+      <CategorySection />
+      <StatsSection />
+      <JobsSection />
+      <BusinessSection />
+      <FeaturesSection />
+      <CTASection />
+    </>
+  );
+}
+```
+
+---
+
+## 16. `next.config.js`
+
+```js
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  images: {
+    domains: ["localhost", "supabase.co"],
+  },
+  experimental: {
+    optimizeCss: true,
+  },
+};
+
+module.exports = nextConfig;
+```
+
+---
+
+## ✅ Final Setup Commands
+
+```bash
+# 1. Create Project
+npx create-next-app@latest localconnect-pro --typescript --tailwind --app --eslint
+
+# 2. Enter Directory
+cd localconnect-pro
+
+# 3. Install All Packages
+npm install framer-motion lucide-react clsx tailwind-merge react-intersection-observer react-countup react-type-animation sonner
+
+# 4. Replace All Files with code above
+
+# 5. Run Development Server
+npm run dev
+
+# 6. Open Browser
+# http://localhost:3000
+```
+
+---
+
+## 📁 Complete File Structure
+
+```
+localconnect-pro/
+├── app/
+│   ├── globals.css          ✅ Complete CSS
+│   ├── layout.tsx           ✅ Root Layout
+│   └── page.tsx             ✅ Home Page
+├── components/
+│   ├── AnimatedBackground.tsx  ✅ Canvas + Aurora + Grid
+│   ├── ScrollProgress.tsx      ✅ Progress Bar
+│   ├── Navbar.tsx              ✅ Full Navbar
+│   ├── HeroSection.tsx         ✅ Hero + Search
+│   ├── CategorySection.tsx     ✅ 12 Categories
+│   ├── StatsSection.tsx        ✅ Animated Stats
+│   ├── JobsSection.tsx         ✅ Job Cards
+│   ├── BusinessSection.tsx     ✅ Business Cards
+│   ├── FeaturesSection.tsx     ✅ Features Grid
+│   ├── CTASection.tsx          ✅ Call to Action
+│   └── Footer.tsx              ✅ Full Footer
+├── tailwind.config.ts       ✅ Complete Config
+└── next.config.js           ✅ Next Config
+```
+
+> **🎯 Result:** Dark premium UI with aurora animated background, floating particles, glassmorphism cards, gradient text, smooth Framer Motion animations, full responsive design — all in one complete codebase ready to run.
