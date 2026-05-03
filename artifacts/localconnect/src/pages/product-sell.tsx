@@ -1,118 +1,138 @@
 import { useCreateProduct } from "@workspace/api-client-react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, ChevronLeft } from "lucide-react";
+import { PageHeader } from "@/components/PageHeader";
+import { PRODUCT_CATEGORY_LABELS } from "@/lib/categoryLabels";
+import { useState } from "react";
+
+const inp = "w-full h-11 px-4 rounded-xl border border-border bg-background text-sm font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors";
+const sel = "w-full h-11 px-4 rounded-xl border border-border bg-background text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors cursor-pointer";
+const ta = "w-full px-4 py-3 rounded-xl border border-border bg-background text-sm font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors resize-none";
+
+function FormSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="bg-card border border-border rounded-2xl p-6 space-y-5">
+      <h2 className="font-display font-bold text-base border-b border-border pb-3">{title}</h2>
+      {children}
+    </div>
+  );
+}
+
+function Field({ label, required, hint, children }: { label: string; required?: boolean; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <label className="text-sm font-semibold flex items-center gap-1">
+        {label}{required && <span className="text-red-500">*</span>}
+        {hint && <span className="text-muted-foreground font-normal text-xs ml-1">{hint}</span>}
+      </label>
+      {children}
+    </div>
+  );
+}
 
 export function ProductSell() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const createProduct = useCreateProduct();
+  const [isNegotiable, setIsNegotiable] = useState(false);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
+    const fd = new FormData(e.currentTarget);
     const data = {
-      name: formData.get("name") as string,
-      category: formData.get("category") as string,
-      description: formData.get("description") as string,
-      price: Number(formData.get("price")),
-      quantityAvailable: Number(formData.get("quantityAvailable")),
-      unit: formData.get("unit") as string,
-      condition: formData.get("condition") as string,
-      brand: formData.get("brand") as string,
-      isNegotiable: formData.get("isNegotiable") === "on",
+      name: fd.get("name") as string,
+      category: fd.get("category") as string,
+      description: fd.get("description") as string,
+      price: Number(fd.get("price")),
+      discountPrice: fd.get("discountPrice") ? Number(fd.get("discountPrice")) : undefined,
+      quantityAvailable: Number(fd.get("quantityAvailable")),
+      unit: fd.get("unit") as string,
+      condition: fd.get("condition") as string,
+      brand: fd.get("brand") as string || undefined,
+      isNegotiable,
     };
-
     createProduct.mutate({ data }, {
-      onSuccess: (product) => {
-        toast({ title: "Product Listed Successfully", description: "Your item is now available in the marketplace." });
-        setLocation(`/products/${product.id}`);
-      },
-      onError: () => {
-        toast({ title: "Failed to list product", description: "Please try again later.", variant: "destructive" });
-      }
+      onSuccess: (product) => { toast({ title: "Product Listed! 🛍️", description: "Your item is now live." }); setLocation(`/products/${product.id}`); },
+      onError: () => toast({ title: "Failed to list", variant: "destructive" }),
     });
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 animate-in fade-in duration-500">
-      <div>
-        <h1 className="text-3xl font-bold font-display flex items-center gap-2">
-          <ShoppingBag className="w-8 h-8 text-primary" />
-          Sell a Product
-        </h1>
-        <p className="text-muted-foreground">List your items in the local marketplace.</p>
-      </div>
+    <div className="max-w-3xl mx-auto space-y-0 animate-in fade-in duration-500">
+      <PageHeader title="Sell a Product" subtitle="List your items in the local marketplace and reach buyers near you." icon={<ShoppingBag className="h-5 w-5" />} gradient="green"
+        action={<Link href="/products"><button className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground font-medium"><ChevronLeft className="h-4 w-4" />Back</button></Link>}
+      />
 
-      <form onSubmit={handleSubmit} className="bg-card border rounded-xl p-6 md:p-8 shadow-sm space-y-6">
-        <div className="grid md:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Product Name</label>
-            <input required name="name" className="w-full flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" placeholder="e.g. Used Bicycle" />
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <FormSection title="Product Information">
+          <div className="grid md:grid-cols-2 gap-5">
+            <Field label="Product Name" required><input required name="name" className={inp} placeholder="e.g. Used Royal Enfield Bullet" /></Field>
+            <Field label="Category" required>
+              <select required name="category" className={sel}>
+                {Object.entries(PRODUCT_CATEGORY_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select>
+            </Field>
           </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Category</label>
-            <select required name="category" className="w-full flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-              <option value="Electronics">Electronics</option>
-              <option value="Furniture">Furniture</option>
-              <option value="Clothing">Clothing</option>
-              <option value="Vehicles">Vehicles</option>
-              <option value="Books">Books</option>
-              <option value="Other">Other</option>
-            </select>
+          <Field label="Description" required hint="Describe condition, specs, reason for selling">
+            <textarea required name="description" className={ta} rows={4} placeholder="Describe your product in detail..." />
+          </Field>
+          <div className="grid md:grid-cols-2 gap-5">
+            <Field label="Condition" required>
+              <select required name="condition" className={sel}>
+                <option value="NEW">New</option>
+                <option value="LIKE_NEW">Like New</option>
+                <option value="GOOD">Good</option>
+                <option value="USED">Used</option>
+                <option value="REFURBISHED">Refurbished</option>
+              </select>
+            </Field>
+            <Field label="Brand" hint="(optional)"><input name="brand" className={inp} placeholder="e.g. Samsung, Bajaj" /></Field>
           </div>
-        </div>
+        </FormSection>
 
-        <div className="space-y-2">
-          <label className="text-sm font-medium">Description</label>
-          <textarea required name="description" className="w-full flex min-h-[100px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" placeholder="Describe the product details..."></textarea>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Price (₹)</label>
-            <input required type="number" name="price" className="w-full flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" placeholder="e.g. 5000" />
+        <FormSection title="Pricing">
+          <div className="grid md:grid-cols-2 gap-5">
+            <Field label="Asking Price (₹)" required>
+              <input required type="number" name="price" className={inp} placeholder="e.g. 5000" min={1} />
+            </Field>
+            <Field label="Discounted Price (₹)" hint="(optional — leave blank if no discount)">
+              <input type="number" name="discountPrice" className={inp} placeholder="e.g. 4500" min={1} />
+            </Field>
           </div>
-          <div className="space-y-2 flex flex-col justify-end pb-2">
-            <div className="flex items-center space-x-2">
-              <input type="checkbox" id="isNegotiable" name="isNegotiable" className="h-4 w-4 rounded border-primary text-primary focus:ring-primary" />
-              <label htmlFor="isNegotiable" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                Price is negotiable
-              </label>
+          <label className="flex items-center gap-3 p-4 bg-amber-500/5 border border-amber-500/20 rounded-xl cursor-pointer hover:bg-amber-500/10 transition-colors">
+            <input type="checkbox" checked={isNegotiable} onChange={e => setIsNegotiable(e.target.checked)} className="w-4 h-4 rounded accent-amber-500" />
+            <div>
+              <p className="text-sm font-semibold text-amber-700">Price is Negotiable</p>
+              <p className="text-xs text-muted-foreground">Buyers can contact you to negotiate the price</p>
             </div>
-          </div>
-        </div>
+          </label>
+        </FormSection>
 
-        <div className="grid md:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Condition</label>
-            <select required name="condition" className="w-full flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-              <option value="New">New</option>
-              <option value="Like New">Like New</option>
-              <option value="Good">Good</option>
-              <option value="Fair">Fair</option>
-            </select>
+        <FormSection title="Quantity & Unit">
+          <div className="grid md:grid-cols-2 gap-5">
+            <Field label="Quantity Available" required>
+              <input required type="number" name="quantityAvailable" className={inp} defaultValue={1} min={1} />
+            </Field>
+            <Field label="Unit">
+              <select name="unit" className={sel}>
+                <option value="piece">Piece(s)</option>
+                <option value="kg">Kilogram(s)</option>
+                <option value="litre">Litre(s)</option>
+                <option value="dozen">Dozen</option>
+                <option value="set">Set</option>
+                <option value="pair">Pair</option>
+                <option value="box">Box</option>
+                <option value="bundle">Bundle</option>
+              </select>
+            </Field>
           </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Brand (Optional)</label>
-            <input name="brand" className="w-full flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" placeholder="e.g. Sony" />
-          </div>
-        </div>
+        </FormSection>
 
-        <div className="grid md:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Quantity Available</label>
-            <input required type="number" name="quantityAvailable" defaultValue={1} min={1} className="w-full flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" />
-          </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Unit</label>
-            <input name="unit" defaultValue="piece" className="w-full flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" />
-          </div>
-        </div>
-
-        <div className="pt-4 border-t flex justify-end">
-          <Button type="submit" size="lg" disabled={createProduct.isPending}>
+        <div className="flex justify-end gap-3 pb-6">
+          <Link href="/products"><Button type="button" variant="outline" className="rounded-xl">Cancel</Button></Link>
+          <Button type="submit" size="lg" disabled={createProduct.isPending} className="rounded-xl btn-glow px-8">
             {createProduct.isPending ? "Listing..." : "List Product"}
           </Button>
         </div>
