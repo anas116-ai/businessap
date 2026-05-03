@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 48" fill="none">
+  <defs>
+    <linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop stopColor="#F97316"/>
+      <stop offset="1" stopColor="#DC2626"/>
+    </linearGradient>
+    <linearGradient id="lg2" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop stopColor="#FB923C"/>
+      <stop offset="1" stopColor="#F97316"/>
+    </linearGradient>
+  </defs>
+  <!-- Icon background -->
+  <rect width="40" height="40" x="4" y="4" rx="10" fill="url(#lg1)"/>
+  <!-- Inner shine -->
+  <rect width="40" height="40" x="4" y="4" rx="10" fill="white" opacity="0.08"/>
+  <!-- Map pin -->
+  <path d="M24 10C19.03 10 15 14.03 15 19C15 25.75 24 38 24 38C24 38 33 25.75 33 19C33 14.03 28.97 10 24 10Z" fill="white" opacity="0.95"/>
+  <circle cx="24" cy="19" r="4" fill="url(#lg1)"/>
+  <!-- Nodes / connections -->
+  <circle cx="11" cy="33" r="2" fill="white" opacity="0.5"/>
+  <circle cx="37" cy="33" r="2" fill="white" opacity="0.5"/>
+  <line x1="11" y1="33" x2="20" y2="29" stroke="white" strokeWidth="1" opacity="0.35"/>
+  <line x1="37" y1="33" x2="28" y2="29" stroke="white" strokeWidth="1" opacity="0.35"/>
+  <!-- Text: LocalConnect -->
+  <text x="52" y="22" fontFamily="'Bricolage Grotesque', 'Inter', sans-serif" fontWeight="800" fontSize="16" fill="white" letterSpacing="-0.5">LocalConnect</text>
+  <!-- Text: PRO -->
+  <text x="53" y="36" fontFamily="'Inter', sans-serif" fontWeight="600" fontSize="9" fill="#fb923c" letterSpacing="3">PRO</text>
+</svg>
