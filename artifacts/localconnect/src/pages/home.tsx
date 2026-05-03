@@ -59,7 +59,8 @@ export function Home() {
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="relative overflow-hidden rounded-[2rem] border border-white/15 bg-[#2EA3F2] text-white shadow-2xl shadow-blue-600/25">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.18),transparent_28%),radial-gradient(circle_at_80%_30%,rgba(255,255,255,0.1),transparent_24%),radial-gradient(circle_at_50%_80%,rgba(255,255,255,0.08),transparent_22%)] opacity-80" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(255,255,255,0.9)_1px,transparent_1px)] bg-[length:26px_26px] opacity-12" />
+        <div className="absolute inset-0 bg-soft-grid opacity-25" />
+        <div className="absolute inset-0 bg-vignette" />
         <div className="absolute -top-16 right-10 h-40 w-40 rounded-full bg-white/15 blur-3xl" />
         <div className="absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-sky-300/20 blur-3xl" />
         <div className="relative px-6 py-8 md:px-10 md:py-12">
@@ -67,21 +68,21 @@ export function Home() {
             <div className="max-w-2xl">
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2 rounded-full border border-white/20 bg-white/15 px-3 py-1.5 backdrop-blur-md">
-                  <img src={logoUrl} alt="Motion style logo" className="h-4 w-4 rounded-full bg-white" />
+                  <img src={logoUrl} alt="LocalConnect logo" className="h-4 w-4 rounded-full bg-white" />
                   <span className="text-[11px] font-semibold tracking-[0.2em] uppercase">LocalConnect Pro</span>
                 </div>
                 <div className="flex items-center gap-2 rounded-full border border-white/20 bg-white/15 px-3 py-1.5 backdrop-blur-md">
                   <Zap className="h-3.5 w-3.5 text-yellow-200" />
-                  <span className="text-[11px] font-semibold">Motion-style dashboard</span>
+                  <span className="text-[11px] font-semibold">New creative dashboard</span>
                 </div>
               </div>
               <div className="mt-5 flex items-start gap-3">
                 <Sparkles className="mt-1.5 h-5 w-5 text-white/85" />
                 <div>
                   <p className="text-sm font-medium text-white/75">{greeting}{currentUser ? `, ${currentUser.fullName.split(" ")[0]}` : ""}</p>
-                  <h1 className="mt-1 font-display text-4xl font-black tracking-tight md:text-6xl">Your local market, made vivid.</h1>
+                  <h1 className="mt-1 font-display text-4xl font-black tracking-tight md:text-6xl">A fresher, premium local marketplace.</h1>
                   <p className="mt-4 max-w-xl text-sm leading-7 text-white/80 md:text-base">
-                    A cleaner Motion-inspired experience for jobs, services, businesses, and community activity.
+                    Modern background layers, clearer hierarchy, and a more elegant motion-style dashboard for LocalConnect.
                   </p>
                 </div>
               </div>
