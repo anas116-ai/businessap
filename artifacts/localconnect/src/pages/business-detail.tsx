@@ -43,7 +43,7 @@ export function BusinessDetail() {
     queryFn: () => apiGet(`/reviews/${id}`),
     enabled: !!id,
   });
-  const reviews: any[] = reviewsData?.reviews ?? [];
+  const reviews: any[] = (reviewsData as any)?.reviews ?? [];
 
   if (isLoading) {
     return (
@@ -162,9 +162,9 @@ export function BusinessDetail() {
                     <MapPin className="h-4 w-4 text-primary shrink-0" />
                     <span>{business.district}, {business.state}</span>
                   </div>
-                  {business.website && (
-                    <a href={business.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-sm text-primary hover:underline">
-                      <Globe className="h-4 w-4 shrink-0" />{business.website}
+                  {(business as any).website && (
+                    <a href={(business as any).website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-sm text-primary hover:underline">
+                      <Globe className="h-4 w-4 shrink-0" />{(business as any).website}
                     </a>
                   )}
                   <div className="grid grid-cols-2 gap-2 mt-2">

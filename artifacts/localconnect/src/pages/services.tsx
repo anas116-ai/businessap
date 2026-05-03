@@ -1,6 +1,9 @@
 import { useListServices } from "@workspace/api-client-react";
 import { Link } from "wouter";
-import { Wrench, Star, IndianRupee, MessageCircle, Phone, MapPin, Plus, SlidersHorizontal, X } from "lucide-react";
+import {
+  Wrench, Star, IndianRupee, MessageCircle, Phone, MapPin,
+  Plus, SlidersHorizontal, X, Home, ShoppingBag, Users, ChevronDown, ChevronUp
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { PageHeader } from "@/components/PageHeader";
@@ -11,6 +14,47 @@ import { useState, useMemo } from "react";
 const LOCATION_LABEL: Record<string, string> = {
   AT_HOME: "Home Visit", AT_SHOP: "At Shop", BOTH: "Home & Shop", ONLINE: "Online",
 };
+
+const SERVICE_CAT_EMOJI: Record<string, string> = {
+  PLUMBING: "🔧",
+  ELECTRICAL: "⚡",
+  CARPENTRY: "🪚",
+  PAINTING: "🎨",
+  CLEANING: "🧹",
+  PEST_CONTROL: "🐛",
+  AC_REPAIR: "❄️",
+  APPLIANCE_REPAIR: "🔨",
+  TUTORING: "📚",
+  PHOTOGRAPHY: "📸",
+  CATERING: "🍽️",
+  EVENT_DECORATION: "🎊",
+  DRIVING: "🚗",
+  VEHICLE_REPAIR: "🛠️",
+  BEAUTY_AND_SALON: "✂️",
+  HEALTH_AND_WELLNESS: "💪",
+  PET_CARE: "🐾",
+  AGRICULTURE_SERVICES: "🌾",
+  COMPUTER_REPAIR: "💻",
+  LEGAL_SERVICES: "⚖️",
+  ACCOUNTING: "💰",
+  COURIER: "📦",
+  OTHER: "✨",
+};
+
+const CAT_GRADIENTS = [
+  "from-violet-500 to-purple-600",
+  "from-blue-500 to-indigo-600",
+  "from-emerald-500 to-teal-600",
+  "from-orange-500 to-amber-600",
+  "from-pink-500 to-rose-600",
+  "from-cyan-500 to-blue-600",
+  "from-amber-500 to-yellow-600",
+  "from-red-500 to-orange-600",
+  "from-lime-500 to-green-600",
+  "from-indigo-500 to-blue-700",
+  "from-teal-500 to-cyan-600",
+  "from-fuchsia-500 to-pink-600",
+];
 
 function Chip({ label: lbl, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
@@ -23,30 +67,142 @@ function Chip({ label: lbl, active, onClick }: { label: string; active: boolean;
   );
 }
 
+function ServiceStats({ services }: { services: { rating?: number | null; locationType?: string | null }[] }) {
+  const homeVisits = services.filter(s => s.locationType === "AT_HOME" || s.locationType === "BOTH").length;
+  const rated = services.filter(s => (s.rating ?? 0) > 0);
+  const avgRating = rated.length ? (rated.reduce((s, r) => s + (r.rating ?? 0), 0) / rated.length).toFixed(1) : "—";
+  return (
+    <div className="grid grid-cols-3 divide-x divide-border/60 bg-card border border-border/80 rounded-2xl overflow-hidden shadow-sm">
+      {[
+        { icon: Wrench, label: "Total Providers", value: services.length, color: "text-violet-500", bg: "bg-violet-500/8" },
+        { icon: Star, label: "Avg Rating", value: avgRating, color: "text-amber-500", bg: "bg-amber-500/8" },
+        { icon: Home, label: "Home Visit", value: homeVisits, color: "text-emerald-500", bg: "bg-emerald-500/8" },
+      ].map(item => (
+        <div key={item.label} className="flex flex-col items-center gap-1 py-4 px-3">
+          <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center mb-1", item.bg)}>
+            <item.icon className={cn("h-4 w-4", item.color)} />
+          </div>
+          <span className="text-2xl font-display font-bold">{item.value}</span>
+          <span className="text-xs text-muted-foreground font-medium">{item.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ServiceCategoriesGrid({
+  services,
+  activeCategory,
+  onCategoryClick,
+}: {
+  services: { category?: string | null }[];
+  activeCategory: string | null;
+  onCategoryClick: (cat: string) => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const categoryCounts = useMemo(() => {
+    return services.reduce<Record<string, number>>((acc, s) => {
+      if (s.category) acc[s.category] = (acc[s.category] || 0) + 1;
+      return acc;
+    }, {});
+  }, [services]);
+
+  const allCategories = Object.keys(SERVICE_CATEGORY_LABELS);
+  const withServices = allCategories.filter(c => (categoryCounts[c] ?? 0) > 0).sort((a, b) => (categoryCounts[b] ?? 0) - (categoryCounts[a] ?? 0));
+  const withoutServices = allCategories.filter(c => !(categoryCounts[c] ?? 0));
+  const sorted = [...withServices, ...withoutServices];
+  const visible = expanded ? sorted : sorted.slice(0, 16);
+
+  return (
+    <div className="bg-card border border-border/80 rounded-3xl p-5 shadow-sm">
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h2 className="font-display font-bold text-lg">Browse Service Types</h2>
+          <p className="text-sm text-muted-foreground">{allCategories.length} categories · {services.length} providers</p>
+        </div>
+        {activeCategory && (
+          <button onClick={() => onCategoryClick(activeCategory)}
+            className="flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground bg-muted/60 rounded-full px-3 py-1.5 transition-colors">
+            <X className="h-3 w-3" />Clear
+          </button>
+        )}
+      </div>
+
+      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3">
+        {visible.map((cat, idx) => {
+          const count = categoryCounts[cat] ?? 0;
+          const isActive = activeCategory === cat;
+          const gradient = CAT_GRADIENTS[idx % CAT_GRADIENTS.length];
+          const emoji = SERVICE_CAT_EMOJI[cat] ?? "🔹";
+          return (
+            <button key={cat} onClick={() => count > 0 && onCategoryClick(cat)}
+              className={cn(
+                "flex flex-col items-center gap-2.5 p-3 rounded-2xl text-center transition-all duration-200 border min-h-[120px]",
+                isActive
+                  ? "border-primary/30 bg-primary/5 shadow-sm scale-[1.03]"
+                  : count > 0
+                    ? "border-border/60 bg-card hover:bg-muted/40 hover:scale-[1.02] hover:border-primary/20 cursor-pointer"
+                    : "border-border/30 bg-muted/20 opacity-60 cursor-default"
+              )}>
+              <div className={cn(
+                "w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-xl",
+                isActive ? `bg-gradient-to-br ${gradient} shadow-sm` : count > 0 ? `bg-gradient-to-br ${gradient} opacity-80` : "bg-muted"
+              )}>
+                <span className="leading-none">{emoji}</span>
+              </div>
+              <span className={cn("text-[10px] font-semibold leading-tight line-clamp-2", isActive ? "text-primary" : count > 0 ? "text-foreground" : "text-muted-foreground")}>
+                {label(SERVICE_CATEGORY_LABELS, cat)}
+              </span>
+              {count > 0 && (
+                <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded-md", isActive ? "bg-primary text-white" : "bg-primary/10 text-primary")}>
+                  {count}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {sorted.length > 16 && (
+        <button onClick={() => setExpanded(p => !p)}
+          className="mt-4 w-full flex items-center justify-center gap-2 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors">
+          {expanded ? <><ChevronUp className="h-4 w-4" />Show less</> : <><ChevronDown className="h-4 w-4" />Show all {allCategories.length} types</>}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function Services() {
   const { data, isLoading } = useListServices();
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [activeLocType, setActiveLocType] = useState<string | null>(null);
   const [minRating, setMinRating] = useState<number | null>(null);
 
+  const allServices = useMemo(() => data?.services ?? [], [data?.services]);
+
   const services = useMemo(() => {
-    let filtered = data?.services ?? [];
+    let filtered = allServices;
     if (activeCategory) filtered = filtered.filter(s => s.category === activeCategory);
     if (activeLocType) filtered = filtered.filter(s => s.locationType === activeLocType || s.locationType === "BOTH");
     if (minRating) filtered = filtered.filter(s => (s.rating ?? 0) >= minRating);
     return filtered;
-  }, [data?.services, activeCategory, activeLocType, minRating]);
+  }, [allServices, activeCategory, activeLocType, minRating]);
 
   const hasActiveFilter = !!(activeCategory || activeLocType || minRating);
 
   const topCategories = useMemo(() => {
-    if (!data?.services) return [];
-    const counts = data.services.reduce<Record<string, number>>((acc, s) => { acc[s.category ?? ""] = (acc[s.category ?? ""] || 0) + 1; return acc; }, {});
+    if (!allServices.length) return [];
+    const counts = allServices.reduce<Record<string, number>>((acc, s) => { acc[s.category ?? ""] = (acc[s.category ?? ""] || 0) + 1; return acc; }, {});
     return Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k]) => k);
-  }, [data?.services]);
+  }, [allServices]);
+
+  const handleCategoryClick = (cat: string) => {
+    setActiveCategory(prev => prev === cat ? null : cat);
+  };
 
   return (
-    <div className="space-y-0 animate-in fade-in duration-500">
+    <div className="space-y-6 animate-in fade-in duration-500">
       <PageHeader
         title="Local Services"
         subtitle="Find trusted professionals for plumbing, electrical, tutoring, beauty and more."
@@ -61,8 +217,17 @@ export function Services() {
         }
       />
 
+      {!isLoading && <ServiceStats services={allServices} />}
+      {!isLoading && (
+        <ServiceCategoriesGrid
+          services={allServices}
+          activeCategory={activeCategory}
+          onCategoryClick={handleCategoryClick}
+        />
+      )}
+
       {/* Filter bar */}
-      <div className="flex flex-col gap-3 mb-6 -mt-2">
+      <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
           <SlidersHorizontal className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
           <Chip label="All Services" active={!activeCategory} onClick={() => setActiveCategory(null)} />
@@ -93,7 +258,7 @@ export function Services() {
           )}
         </div>
         {hasActiveFilter && (
-          <p className="text-xs text-muted-foreground">Showing <span className="font-semibold text-foreground">{services.length}</span> of {data?.services.length} services</p>
+          <p className="text-xs text-muted-foreground">Showing <span className="font-semibold text-foreground">{services.length}</span> of {allServices.length} services</p>
         )}
       </div>
 
@@ -101,7 +266,7 @@ export function Services() {
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {[1,2,3,4,5,6].map((i) => <div key={i} className="h-56 bg-muted rounded-2xl animate-pulse" />)}
         </div>
-      ) : (
+      ) : services.length > 0 ? (
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {services.map((service) => (
             <div key={service.id} className="group bg-card border border-border rounded-2xl p-5 card-hover flex flex-col h-full">
@@ -110,7 +275,7 @@ export function Services() {
                   <div className="w-11 h-11 rounded-xl bg-violet-500/10 flex items-center justify-center shrink-0 overflow-hidden">
                     {service.providerImage
                       ? <img src={service.providerImage} alt={service.providerName} className="w-full h-full object-cover rounded-xl" />
-                      : <Wrench className="w-5 h-5 text-violet-500" />
+                      : <span className="text-xl">{SERVICE_CAT_EMOJI[service.category ?? ""] ?? "🔹"}</span>
                     }
                   </div>
                   <div>
@@ -149,14 +314,12 @@ export function Services() {
               </div>
             </div>
           ))}
-
-          {services.length === 0 && (
-            <div className="col-span-full py-20 text-center">
-              <div className="w-16 h-16 rounded-2xl bg-violet-500/10 flex items-center justify-center mx-auto mb-4"><Wrench className="h-8 w-8 text-violet-500/50" /></div>
-              <p className="text-lg font-display font-semibold">{hasActiveFilter ? "No services match these filters" : "No services yet"}</p>
-              {hasActiveFilter && <button onClick={() => { setActiveCategory(null); setActiveLocType(null); setMinRating(null); }} className="mt-4 text-primary text-sm font-semibold hover:underline">Clear filters</button>}
-            </div>
-          )}
+        </div>
+      ) : (
+        <div className="py-20 text-center">
+          <div className="w-16 h-16 rounded-2xl bg-violet-500/10 flex items-center justify-center mx-auto mb-4"><Wrench className="h-8 w-8 text-violet-500/50" /></div>
+          <p className="text-lg font-display font-semibold">{hasActiveFilter ? "No services match these filters" : "No services yet"}</p>
+          {hasActiveFilter && <button onClick={() => { setActiveCategory(null); setActiveLocType(null); setMinRating(null); }} className="mt-4 text-primary text-sm font-semibold hover:underline">Clear filters</button>}
         </div>
       )}
     </div>

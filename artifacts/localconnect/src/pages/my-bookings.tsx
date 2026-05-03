@@ -1,11 +1,12 @@
 import { useGetMyBookings } from "@workspace/api-client-react";
 import { Link } from "wouter";
-import { Calendar, MapPin, Clock, ChevronRight, Wrench, Plus } from "lucide-react";
+import { Calendar, MapPin, Clock, ChevronRight, Wrench, Plus, CheckCircle2, Hourglass, XCircle, BadgeCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDistanceToNow, format } from "date-fns";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
+import { useMemo } from "react";
 
 const STATUS_STYLE: Record<string, string> = {
   PENDING: "bg-amber-500/10 text-amber-700 border border-amber-500/20",
@@ -21,9 +22,24 @@ const STATUS_LABEL: Record<string, string> = {
   CANCELLED: "Cancelled",
 };
 
+const STATUS_STAT: Array<{ key: string; label: string; icon: React.ComponentType<{ className?: string }>; color: string; bg: string }> = [
+  { key: "PENDING", label: "Awaiting", icon: Hourglass, color: "text-amber-500", bg: "bg-amber-500/8" },
+  { key: "CONFIRMED", label: "Confirmed", icon: BadgeCheck, color: "text-emerald-500", bg: "bg-emerald-500/8" },
+  { key: "COMPLETED", label: "Completed", icon: CheckCircle2, color: "text-blue-500", bg: "bg-blue-500/8" },
+  { key: "CANCELLED", label: "Cancelled", icon: XCircle, color: "text-red-500", bg: "bg-red-500/8" },
+];
+
 export function MyBookings() {
   const { currentUser } = useAuth();
   const { data, isLoading } = useGetMyBookings({ query: { enabled: !!currentUser, queryKey: ["/api/my/bookings"] } });
+
+  const statusCounts = useMemo(() => {
+    const bkgs = data?.bookings ?? [];
+    return bkgs.reduce<Record<string, number>>((acc, b) => {
+      acc[b.status] = (acc[b.status] || 0) + 1;
+      return acc;
+    }, {});
+  }, [data?.bookings]);
 
   if (!currentUser) {
     return (
@@ -38,8 +54,10 @@ export function MyBookings() {
     );
   }
 
+  const bookings = data?.bookings ?? [];
+
   return (
-    <div className="space-y-0 animate-in fade-in duration-500">
+    <div className="space-y-6 animate-in fade-in duration-500">
       <PageHeader
         title="My Bookings"
         subtitle="Manage your service appointments and track their status."
@@ -54,17 +72,31 @@ export function MyBookings() {
         }
       />
 
+      {/* Status breakdown */}
+      {!isLoading && bookings.length > 0 && (
+        <div className="grid grid-cols-4 divide-x divide-border/60 bg-card border border-border/80 rounded-2xl overflow-hidden shadow-sm">
+          {STATUS_STAT.map(item => (
+            <div key={item.key} className="flex flex-col items-center gap-1 py-4 px-2">
+              <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center mb-1", item.bg)}>
+                <item.icon className={cn("h-4 w-4", item.color)} />
+              </div>
+              <span className="text-2xl font-display font-bold">{statusCounts[item.key] ?? 0}</span>
+              <span className="text-[10px] text-muted-foreground font-medium text-center leading-tight">{item.label}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="max-w-3xl space-y-4">
         {isLoading ? (
           [1, 2, 3].map((i) => <div key={i} className="h-32 bg-muted rounded-2xl animate-pulse" />)
         ) : (
           <>
-            {data?.bookings.map((booking) => (
+            {bookings.map((booking) => (
               <Link key={booking.id} href={`/services/${booking.serviceId}`}>
                 <div className="bg-card border border-border rounded-2xl p-5 hover:border-primary/40 hover:shadow-md transition-all cursor-pointer group">
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex gap-4 flex-1">
-                      {/* Date pill */}
                       <div className="w-14 h-14 rounded-xl bg-violet-500/10 flex flex-col items-center justify-center shrink-0 text-violet-700">
                         <span className="text-[10px] font-bold uppercase tracking-wider">{format(new Date(booking.bookingDate), "MMM")}</span>
                         <span className="text-2xl font-display font-bold leading-none">{format(new Date(booking.bookingDate), "dd")}</span>
@@ -107,7 +139,7 @@ export function MyBookings() {
               </Link>
             ))}
 
-            {(!data?.bookings || data.bookings.length === 0) && (
+            {bookings.length === 0 && (
               <div className="py-20 text-center border border-dashed border-border rounded-2xl bg-muted/10">
                 <div className="w-14 h-14 rounded-2xl bg-violet-500/10 flex items-center justify-center mx-auto mb-4">
                   <Calendar className="w-7 h-7 text-violet-500/50" />

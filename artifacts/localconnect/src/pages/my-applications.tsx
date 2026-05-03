@@ -1,11 +1,12 @@
 import { useGetMyApplications } from "@workspace/api-client-react";
 import { Link } from "wouter";
-import { Briefcase, MapPin, Clock, ChevronRight, IndianRupee, Plus } from "lucide-react";
+import { Briefcase, MapPin, Clock, ChevronRight, IndianRupee, Plus, CheckCircle2, Hourglass, XCircle, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDistanceToNow } from "date-fns";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
+import { useMemo } from "react";
 
 const STATUS_STYLE: Record<string, string> = {
   PENDING: "bg-amber-500/10 text-amber-700 border border-amber-500/20",
@@ -21,9 +22,24 @@ const STATUS_LABEL: Record<string, string> = {
   REJECTED: "Not Selected",
 };
 
+const STATUS_STAT: Array<{ key: string; label: string; icon: React.ComponentType<{ className?: string }>; color: string; bg: string }> = [
+  { key: "PENDING", label: "Under Review", icon: Hourglass, color: "text-amber-500", bg: "bg-amber-500/8" },
+  { key: "SHORTLISTED", label: "Shortlisted", icon: Star, color: "text-blue-500", bg: "bg-blue-500/8" },
+  { key: "ACCEPTED", label: "Accepted", icon: CheckCircle2, color: "text-emerald-500", bg: "bg-emerald-500/8" },
+  { key: "REJECTED", label: "Rejected", icon: XCircle, color: "text-red-500", bg: "bg-red-500/8" },
+];
+
 export function MyApplications() {
   const { currentUser } = useAuth();
   const { data, isLoading } = useGetMyApplications({ query: { enabled: !!currentUser, queryKey: ["/api/my/applications"] } });
+
+  const statusCounts = useMemo(() => {
+    const apps = data?.applications ?? [];
+    return apps.reduce<Record<string, number>>((acc, a) => {
+      acc[a.status] = (acc[a.status] || 0) + 1;
+      return acc;
+    }, {});
+  }, [data?.applications]);
 
   if (!currentUser) {
     return (
@@ -38,8 +54,10 @@ export function MyApplications() {
     );
   }
 
+  const applications = data?.applications ?? [];
+
   return (
-    <div className="space-y-0 animate-in fade-in duration-500">
+    <div className="space-y-6 animate-in fade-in duration-500">
       <PageHeader
         title="My Applications"
         subtitle="Track the status of all your job applications in one place."
@@ -54,12 +72,27 @@ export function MyApplications() {
         }
       />
 
+      {/* Status breakdown */}
+      {!isLoading && applications.length > 0 && (
+        <div className="grid grid-cols-4 divide-x divide-border/60 bg-card border border-border/80 rounded-2xl overflow-hidden shadow-sm">
+          {STATUS_STAT.map(item => (
+            <div key={item.key} className="flex flex-col items-center gap-1 py-4 px-2">
+              <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center mb-1", item.bg)}>
+                <item.icon className={cn("h-4 w-4", item.color)} />
+              </div>
+              <span className="text-2xl font-display font-bold">{statusCounts[item.key] ?? 0}</span>
+              <span className="text-[10px] text-muted-foreground font-medium text-center leading-tight">{item.label}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="max-w-3xl space-y-4">
         {isLoading ? (
           [1, 2, 3].map((i) => <div key={i} className="h-28 bg-muted rounded-2xl animate-pulse" />)
         ) : (
           <>
-            {data?.applications.map((app) => (
+            {applications.map((app) => (
               <Link key={app.id} href={`/jobs/${app.jobId}`}>
                 <div className="bg-card border border-border rounded-2xl p-5 hover:border-primary/40 hover:shadow-md transition-all cursor-pointer group">
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -84,7 +117,7 @@ export function MyApplications() {
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between md:justify-end gap-4 pl-15 md:pl-0 shrink-0 border-t md:border-t-0 pt-3 md:pt-0 mt-3 md:mt-0">
+                    <div className="flex items-center justify-between md:justify-end gap-4 shrink-0 border-t md:border-t-0 pt-3 md:pt-0 mt-3 md:mt-0">
                       <div className="flex flex-col md:items-end gap-1.5">
                         <span className={cn("text-xs font-bold px-3 py-1.5 rounded-full", STATUS_STYLE[app.status] ?? "bg-muted text-muted-foreground border border-border")}>
                           {STATUS_LABEL[app.status] ?? app.status}
@@ -106,7 +139,7 @@ export function MyApplications() {
               </Link>
             ))}
 
-            {(!data?.applications || data.applications.length === 0) && (
+            {applications.length === 0 && (
               <div className="py-20 text-center border border-dashed border-border rounded-2xl bg-muted/10">
                 <div className="w-14 h-14 rounded-2xl bg-blue-500/10 flex items-center justify-center mx-auto mb-4">
                   <Briefcase className="w-7 h-7 text-blue-500/50" />

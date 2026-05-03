@@ -19,7 +19,14 @@ A full-stack hyper-local business ecosystem platform designed for small-town Ind
 - **Auth**: Stub auth via `x-user-id` header; mock AuthContext in frontend
 
 ### Theme
-Vibrant Indian Bazaar — Saffron primary, Teal secondary, Amber accent. Fonts: Plus Jakarta Sans, Outfit (Google Fonts).
+motion.ai-inspired gradient design. Saffron/Orange primary, warm cream background (`--background`). Fonts: Bricolage Grotesque (font-display) + Inter. Sidebar always dark (bg-sidebar). All pages use `space-y-6`, `rounded-2xl/3xl` cards, `card-hover`, consistent PageHeader with gradient banners.
+
+## UI Design System (May 2026)
+- **PageHeader**: `title, subtitle, icon, gradient, action` props. Gradients: orange/blue/green/purple/pink/indigo/teal/amber
+- **Stats strips**: `grid grid-cols-N divide-x divide-border/60 bg-card border border-border/80 rounded-2xl overflow-hidden shadow-sm`
+- **Category grids**: `grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3` with `min-h-[120px]` emoji tiles
+- **Filter chips**: `h-8 px-3.5 rounded-full text-xs font-semibold` — primary when active, muted when not
+- **Mock user**: Aarav Patel, Guntur, Andhra Pradesh (`src/lib/auth.tsx`), x-user-id: seed-employer-1
 
 ## Modules
 
