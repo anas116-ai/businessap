@@ -1,6 +1,13 @@
 import { useListJobs } from "@workspace/api-client-react";
 import { Link } from "wouter";
-import { Briefcase, MapPin, Clock, IndianRupee, AlertCircle, MessageCircle, Plus, SlidersHorizontal, X, MapPinned, LocateFixed } from "lucide-react";
+import {
+  Briefcase, MapPin, Clock, IndianRupee, AlertCircle, MessageCircle,
+  Plus, SlidersHorizontal, X, LocateFixed, ChevronDown, ChevronUp,
+  Utensils, HeartPulse, HardHat, Sparkles, Truck, ShoppingBag,
+  Shield, Car, GraduationCap, Monitor, Leaf, Landmark, Scissors,
+  Wrench, Camera, Users, BookOpen, Baby, Hammer, Zap, Phone,
+  DollarSign, Building, Globe, Heart, User
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { PageHeader } from "@/components/PageHeader";
@@ -21,16 +28,116 @@ const CATEGORY_COLOR: Record<string, string> = {
   TEACHING_AND_TUTORING: "bg-violet-500/10 text-violet-700",
   DATA_ENTRY_AND_COMPUTER: "bg-purple-500/10 text-purple-700",
   AGRICULTURE_WORK: "bg-lime-500/10 text-lime-700",
+  BEAUTY_AND_PARLOUR: "bg-pink-500/10 text-pink-700",
+  MECHANIC: "bg-zinc-500/10 text-zinc-700",
 };
 
-const DEFAULT_DISTRICT_PINS = [
-  { name: "Guntur", jobs: 18, x: 54, y: 42, tone: "from-orange-500 to-red-500" },
-  { name: "Narasaraopet", jobs: 11, x: 26, y: 54, tone: "from-blue-500 to-indigo-500" },
-  { name: "Mangalagiri", jobs: 8, x: 42, y: 63, tone: "from-emerald-500 to-teal-500" },
-  { name: "Tenali", jobs: 7, x: 67, y: 68, tone: "from-violet-500 to-purple-500" },
-  { name: "Sattenapalle", jobs: 6, x: 18, y: 28, tone: "from-amber-500 to-orange-500" },
-  { name: "Ponnur", jobs: 5, x: 72, y: 22, tone: "from-pink-500 to-rose-500" },
+const CAT_ICON: Record<string, React.ComponentType<{ className?: string }>> = {
+  CATERING_AND_EVENTS: Utensils,
+  HOTEL_AND_RESTAURANT: Utensils,
+  COOKING_AND_TIFFIN: Utensils,
+  BAKERY_AND_SWEETS: Utensils,
+  MEDICAL_AND_PHARMACY: HeartPulse,
+  HOSPITAL_STAFF: HeartPulse,
+  LABORATORY_TECHNICIAN: HeartPulse,
+  VETERINARY: Heart,
+  HEALTHCARE_ASSISTANT: HeartPulse,
+  CONSTRUCTION_AND_LABOUR: HardHat,
+  MASONRY_AND_TILING: HardHat,
+  CARPENTRY: Hammer,
+  PAINTING_WORK: Sparkles,
+  PLUMBING_WORK: Wrench,
+  ELECTRICIAN_AND_PLUMBER: Zap,
+  AC_AND_REFRIGERATION: Zap,
+  SOLAR_AND_ELECTRICAL: Zap,
+  WELDING_AND_FABRICATION: Hammer,
+  CLEANING_AND_HOUSEKEEPING: Sparkles,
+  COOK_DOMESTIC: Utensils,
+  BABY_CARE: Baby,
+  ELDERLY_CARE: Heart,
+  DELIVERY_AND_LOGISTICS: Truck,
+  DRIVING: Car,
+  AUTO_DRIVER: Car,
+  TRUCK_AND_HGV: Truck,
+  COURIER_AND_POST: Truck,
+  RETAIL_AND_SALES: ShoppingBag,
+  MARKETING_AND_FIELD: ShoppingBag,
+  SHOWROOM_STAFF: ShoppingBag,
+  TEXTILE_AND_CLOTH: ShoppingBag,
+  SECURITY_AND_GUARD: Shield,
+  WATCHMAN_AND_GATEKEEPER: Shield,
+  DATA_ENTRY_AND_COMPUTER: Monitor,
+  MOBILE_REPAIR: Phone,
+  COMPUTER_HARDWARE: Monitor,
+  SOFTWARE_AND_IT: Monitor,
+  DIGITAL_MARKETING: Globe,
+  CONTENT_CREATION: Camera,
+  TEACHING_AND_TUTORING: GraduationCap,
+  SCHOOL_STAFF: BookOpen,
+  SPOKEN_ENGLISH: BookOpen,
+  MUSIC_AND_DANCE: Sparkles,
+  BEAUTY_AND_PARLOUR: Scissors,
+  BARBER_AND_SALOON: Scissors,
+  YOGA_AND_FITNESS: Heart,
+  SPA_AND_WELLNESS: Heart,
+  MECHANIC: Wrench,
+  TWO_WHEELER_MECHANIC: Wrench,
+  TRACTOR_AND_FARM_EQUIPMENT: Wrench,
+  TAILORING: Scissors,
+  WEAVING_AND_HANDICRAFTS: Sparkles,
+  GOLDSMITH_AND_JEWELLERY: Sparkles,
+  PRINTING_AND_PRESS: Monitor,
+  PHOTOGRAPHY: Camera,
+  WEDDING_SERVICES: Sparkles,
+  AGRICULTURE_WORK: Leaf,
+  FISHING: Leaf,
+  POULTRY_AND_DAIRY: Leaf,
+  HORTICULTURE: Leaf,
+  BANKING_AND_FINANCE: DollarSign,
+  INSURANCE_AGENT: DollarSign,
+  ACCOUNTING_AND_AUDIT: DollarSign,
+  GOVERNMENT_JOBS: Building,
+  POLICE_AND_MILITARY: Shield,
+  OFFICE_ADMIN: Briefcase,
+  PART_TIME_STUDENT_JOBS: User,
+  INTERNSHIP: User,
+  WORK_FROM_HOME: Monitor,
+  FRANCHISE_AND_BUSINESS: Building,
+  NGO_AND_SOCIAL: Users,
+  OTHER: Briefcase,
+};
+
+const CAT_BG: string[] = [
+  "from-orange-500 to-amber-500",
+  "from-blue-500 to-indigo-500",
+  "from-emerald-500 to-teal-500",
+  "from-violet-500 to-purple-500",
+  "from-pink-500 to-rose-500",
+  "from-cyan-500 to-blue-500",
+  "from-amber-500 to-yellow-500",
+  "from-red-500 to-orange-500",
+  "from-lime-500 to-green-500",
+  "from-indigo-500 to-blue-600",
+  "from-teal-500 to-cyan-500",
+  "from-fuchsia-500 to-pink-500",
 ];
+
+const DISTRICTS = [
+  { name: "Guntur", keywords: ["guntur"], x: 54, y: 42 },
+  { name: "Narasaraopet", keywords: ["narasaraopet", "narsaraopet"], x: 26, y: 54 },
+  { name: "Mangalagiri", keywords: ["mangalagiri"], x: 42, y: 63 },
+  { name: "Tenali", keywords: ["tenali"], x: 67, y: 68 },
+  { name: "Sattenapalle", keywords: ["sattenapalle"], x: 18, y: 28 },
+  { name: "Ponnur", keywords: ["ponnur"], x: 72, y: 22 },
+];
+
+function detectDistrict(address: string): string | null {
+  const lower = address?.toLowerCase() ?? "";
+  for (const d of DISTRICTS) {
+    if (d.keywords.some(k => lower.includes(k))) return d.name;
+  }
+  return null;
+}
 
 function Chip({ label: lbl, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
@@ -43,54 +150,206 @@ function Chip({ label: lbl, active, onClick }: { label: string; active: boolean;
   );
 }
 
-function JobMap({ totalJobs }: { totalJobs: number }) {
+interface JobMapProps {
+  jobs: { locationAddress?: string | null }[];
+  activeDistrict: string | null;
+  onDistrictClick: (name: string) => void;
+}
+
+function JobMap({ jobs, activeDistrict, onDistrictClick }: JobMapProps) {
+  const districtCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const job of jobs) {
+      const d = detectDistrict(job.locationAddress ?? "");
+      if (d) counts[d] = (counts[d] || 0) + 1;
+    }
+    return counts;
+  }, [jobs]);
+
+  const total = jobs.length;
+
   return (
-    <div className="bg-card border border-border/80 rounded-3xl p-5 shadow-sm overflow-hidden relative">
-      <div className="flex items-center justify-between gap-3 mb-4">
+    <div className="bg-card border border-border/80 rounded-3xl overflow-hidden shadow-sm">
+      <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-border/60">
         <div>
           <h2 className="font-display font-bold text-lg">Jobs by Location</h2>
-          <p className="text-sm text-muted-foreground">Visual job hotspots across Guntur district</p>
+          <p className="text-sm text-muted-foreground">Click a district pin to filter jobs</p>
         </div>
-        <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground bg-muted/50 rounded-full px-3 py-1.5">
-          <LocateFixed className="h-3.5 w-3.5 text-primary" />
-          {totalJobs.toLocaleString("en-IN")} live jobs
+        <div className="flex items-center gap-2">
+          {activeDistrict && (
+            <button onClick={() => onDistrictClick(activeDistrict)}
+              className="flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground bg-muted/60 rounded-full px-3 py-1.5 transition-colors">
+              <X className="h-3 w-3" />{activeDistrict}
+            </button>
+          )}
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground bg-muted/50 rounded-full px-3 py-1.5">
+            <LocateFixed className="h-3.5 w-3.5 text-primary" />
+            {total} live jobs
+          </div>
         </div>
       </div>
 
-      <div className="relative rounded-3xl bg-gradient-to-br from-sky-500 via-blue-500 to-indigo-600 min-h-[340px] overflow-hidden bg-nodes">
-        <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 30% 30%, rgba(255,255,255,.25) 0, transparent 40%), radial-gradient(circle at 70% 70%, rgba(255,255,255,.18) 0, transparent 45%)" }} />
-        <svg className="absolute inset-0 w-full h-full opacity-20" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <div className="relative bg-gradient-to-br from-sky-500 via-blue-500 to-indigo-600 min-h-[320px]">
+        {/* Background pattern */}
+        <div className="absolute inset-0 opacity-15" style={{
+          backgroundImage: `radial-gradient(circle at 30% 30%, rgba(255,255,255,.25) 0, transparent 40%), radial-gradient(circle at 70% 70%, rgba(255,255,255,.18) 0, transparent 45%)`,
+        }} />
+        <svg className="absolute inset-0 w-full h-full opacity-15" viewBox="0 0 100 100" preserveAspectRatio="none">
           <path d="M10 70 C 20 55, 30 55, 40 40 S 60 20, 70 30 S 85 55, 90 40" fill="none" stroke="white" strokeWidth="0.5" strokeDasharray="1.8 2.2" />
           <path d="M12 35 C 22 25, 35 20, 45 28 S 58 48, 72 42 S 84 28, 92 20" fill="none" stroke="white" strokeWidth="0.5" strokeDasharray="1.8 2.2" />
+          {DISTRICTS.map((d, i) => DISTRICTS.slice(i + 1).map((d2) => (
+            <line key={`${d.name}-${d2.name}`} x1={`${d.x}%`} y1={`${d.y}%`} x2={`${d2.x}%`} y2={`${d2.y}%`} stroke="white" strokeWidth="0.3" opacity="0.4" />
+          )))}
         </svg>
 
-        {DEFAULT_DISTRICT_PINS.map((pin) => (
-          <div
-            key={pin.name}
-            className="absolute -translate-x-1/2 -translate-y-1/2"
-            style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
-          >
-            <div className="relative group">
-              <div className={cn("absolute inset-0 rounded-full blur-xl opacity-50 scale-150 bg-gradient-to-br", pin.tone)} />
-              <div className="relative w-14 h-14 rounded-full bg-white/16 border border-white/25 backdrop-blur-md shadow-lg flex flex-col items-center justify-center text-white">
-                <MapPin className="h-4 w-4" />
-                <span className="text-[10px] font-bold leading-none mt-0.5">{pin.jobs}</span>
-              </div>
-              <div className="mt-2 text-center text-white">
-                <div className="text-xs font-semibold bg-black/15 backdrop-blur-md border border-white/15 rounded-full px-2 py-1 inline-block">{pin.name}</div>
-              </div>
+        {/* District pins */}
+        {DISTRICTS.map((pin, idx) => {
+          const count = districtCounts[pin.name] ?? 0;
+          const isActive = activeDistrict === pin.name;
+          const hasJobs = count > 0;
+          return (
+            <div key={pin.name}
+              className="absolute -translate-x-1/2 -translate-y-1/2"
+              style={{ left: `${pin.x}%`, top: `${pin.y}%` }}>
+              <button onClick={() => hasJobs && onDistrictClick(pin.name)} className={cn("relative group focus:outline-none", !hasJobs && "cursor-default")}>
+                {/* Glow ring */}
+                {isActive && <div className="absolute inset-0 rounded-full animate-ping bg-white/30 scale-150" />}
+                <div className={cn(
+                  "relative w-14 h-14 rounded-full border-2 flex flex-col items-center justify-center text-white shadow-lg transition-all duration-200",
+                  isActive
+                    ? "bg-white/30 border-white scale-110 shadow-xl"
+                    : hasJobs
+                      ? "bg-white/16 border-white/30 backdrop-blur-md hover:bg-white/28 hover:scale-105"
+                      : "bg-white/8 border-white/15 backdrop-blur-sm opacity-60"
+                )}>
+                  <MapPin className="h-4 w-4" />
+                  <span className="text-[11px] font-bold leading-none mt-0.5">{count || "—"}</span>
+                </div>
+                <div className={cn(
+                  "mt-1.5 text-center",
+                  isActive ? "opacity-100" : "opacity-80 group-hover:opacity-100 transition-opacity"
+                )}>
+                  <div className={cn(
+                    "text-[11px] font-semibold rounded-full px-2 py-0.5 inline-block border backdrop-blur-sm",
+                    isActive ? "bg-white text-blue-700 border-white" : "bg-black/15 text-white border-white/15"
+                  )}>{pin.name}</div>
+                </div>
+              </button>
             </div>
-          </div>
-        ))}
+          );
+        })}
 
+        {/* Legend pills */}
         <div className="absolute bottom-4 left-4 right-4 flex flex-wrap gap-2">
-          {["Recruiting now", "Near you", "Walk-in", "Urgent"].map((item) => (
-            <span key={item} className="text-[11px] font-semibold px-3 py-1.5 rounded-full bg-white/12 border border-white/15 text-white backdrop-blur-sm">
-              {item}
-            </span>
+          {["Click pin to filter", "Recruiting now", "Walk-in available"].map((item) => (
+            <span key={item} className="text-[11px] font-semibold px-3 py-1.5 rounded-full bg-black/15 border border-white/15 text-white backdrop-blur-sm">{item}</span>
           ))}
         </div>
       </div>
+
+      {/* District breakdown row */}
+      <div className="px-4 py-3 flex gap-2 overflow-x-auto scrollbar-none border-t border-border/60 bg-muted/20">
+        {DISTRICTS.map((d) => {
+          const count = districtCounts[d.name] ?? 0;
+          return (
+            <button key={d.name} onClick={() => count > 0 && onDistrictClick(d.name)}
+              className={cn(
+                "flex items-center gap-2 px-3 py-2 rounded-xl text-sm shrink-0 transition-all",
+                activeDistrict === d.name
+                  ? "bg-primary text-white"
+                  : count > 0
+                    ? "bg-muted hover:bg-muted/80 text-foreground"
+                    : "bg-muted/40 text-muted-foreground cursor-default"
+              )}>
+              <span className="font-semibold">{d.name}</span>
+              <span className={cn("text-xs font-bold px-1.5 py-0.5 rounded-md", activeDistrict === d.name ? "bg-white/20" : "bg-background")}>
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function JobCategoriesGrid({
+  jobs,
+  activeCategory,
+  onCategoryClick,
+}: {
+  jobs: { category?: string | null }[];
+  activeCategory: string | null;
+  onCategoryClick: (cat: string) => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const categoryCounts = useMemo(() => {
+    return jobs.reduce<Record<string, number>>((acc, j) => {
+      if (j.category) acc[j.category] = (acc[j.category] || 0) + 1;
+      return acc;
+    }, {});
+  }, [jobs]);
+
+  const allCategories = Object.keys(JOB_CATEGORY_LABELS);
+  const withJobs = allCategories.filter(c => (categoryCounts[c] ?? 0) > 0).sort((a, b) => (categoryCounts[b] ?? 0) - (categoryCounts[a] ?? 0));
+  const withoutJobs = allCategories.filter(c => !(categoryCounts[c] ?? 0));
+  const sorted = [...withJobs, ...withoutJobs];
+  const visible = expanded ? sorted : sorted.slice(0, 20);
+
+  return (
+    <div className="bg-card border border-border/80 rounded-3xl p-5 shadow-sm">
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h2 className="font-display font-bold text-lg">Browse All Job Types</h2>
+          <p className="text-sm text-muted-foreground">{allCategories.length} categories · {jobs.length} live jobs in Guntur area</p>
+        </div>
+        {activeCategory && (
+          <button onClick={() => onCategoryClick(activeCategory)}
+            className="flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground bg-muted/60 rounded-full px-3 py-1.5 transition-colors">
+            <X className="h-3 w-3" />Clear
+          </button>
+        )}
+      </div>
+
+      <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2">
+        {visible.map((cat, idx) => {
+          const Icon = CAT_ICON[cat] ?? Briefcase;
+          const count = categoryCounts[cat] ?? 0;
+          const isActive = activeCategory === cat;
+          const gradient = CAT_BG[idx % CAT_BG.length];
+          return (
+            <button key={cat} onClick={() => onCategoryClick(cat)}
+              className={cn(
+                "flex flex-col items-center gap-2 p-2.5 rounded-2xl text-center transition-all duration-200 border",
+                isActive
+                  ? "border-primary/30 bg-primary/5 shadow-sm scale-[1.03]"
+                  : count > 0
+                    ? "border-border/60 bg-card hover:bg-muted/40 hover:scale-[1.02] hover:border-primary/20"
+                    : "border-border/30 bg-muted/20 opacity-60 cursor-default"
+              )}>
+              <div className={cn(
+                "w-9 h-9 rounded-xl flex items-center justify-center shrink-0",
+                isActive ? `bg-gradient-to-br ${gradient} shadow-sm` : count > 0 ? `bg-gradient-to-br ${gradient} opacity-80` : "bg-muted"
+              )}>
+                <Icon className="h-4 w-4 text-white" />
+              </div>
+              <span className={cn("text-[10px] font-semibold leading-tight line-clamp-2", isActive ? "text-primary" : count > 0 ? "text-foreground" : "text-muted-foreground")}>
+                {label(JOB_CATEGORY_LABELS, cat).replace(" & ", " &\n")}
+              </span>
+              {count > 0 && (
+                <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded-md", isActive ? "bg-primary text-white" : "bg-primary/10 text-primary")}>
+                  {count}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <button onClick={() => setExpanded(p => !p)}
+        className="mt-4 w-full flex items-center justify-center gap-2 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors">
+        {expanded ? <><ChevronUp className="h-4 w-4" />Show less</> : <><ChevronDown className="h-4 w-4" />Show all {allCategories.length} categories</>}
+      </button>
     </div>
   );
 }
@@ -101,23 +360,43 @@ export function Jobs() {
   const [activePayType, setActivePayType] = useState<string | null>(null);
   const [activeWorkType, setActiveWorkType] = useState<string | null>(null);
   const [urgentOnly, setUrgentOnly] = useState(false);
+  const [activeDistrict, setActiveDistrict] = useState<string | null>(null);
+
+  const allJobs = useMemo(() => data?.jobs ?? [], [data?.jobs]);
 
   const jobs = useMemo(() => {
-    let filtered = data?.jobs ?? [];
+    let filtered = allJobs;
     if (activeCategory) filtered = filtered.filter(j => j.category === activeCategory);
     if (activePayType) filtered = filtered.filter(j => j.payType === activePayType);
     if (activeWorkType) filtered = filtered.filter(j => j.workType === activeWorkType);
     if (urgentOnly) filtered = filtered.filter(j => j.isUrgent);
+    if (activeDistrict) filtered = filtered.filter(j => detectDistrict(j.locationAddress ?? "") === activeDistrict);
     return filtered;
-  }, [data?.jobs, activeCategory, activePayType, activeWorkType, urgentOnly]);
+  }, [allJobs, activeCategory, activePayType, activeWorkType, urgentOnly, activeDistrict]);
 
-  const hasActiveFilter = !!(activeCategory || activePayType || activeWorkType || urgentOnly);
+  const hasActiveFilter = !!(activeCategory || activePayType || activeWorkType || urgentOnly || activeDistrict);
+
+  const clearAll = () => {
+    setActiveCategory(null);
+    setActivePayType(null);
+    setActiveWorkType(null);
+    setUrgentOnly(false);
+    setActiveDistrict(null);
+  };
+
+  const handleDistrictClick = (name: string) => {
+    setActiveDistrict(prev => prev === name ? null : name);
+  };
+
+  const handleCategoryClick = (cat: string) => {
+    setActiveCategory(prev => prev === cat ? null : cat);
+  };
 
   const topCategories = useMemo(() => {
-    if (!data?.jobs) return [];
-    const counts = data.jobs.reduce<Record<string, number>>((acc, j) => { acc[j.category ?? ""] = (acc[j.category ?? ""] || 0) + 1; return acc; }, {});
+    if (!allJobs.length) return [];
+    const counts = allJobs.reduce<Record<string, number>>((acc, j) => { acc[j.category ?? ""] = (acc[j.category ?? ""] || 0) + 1; return acc; }, {});
     return Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k]) => k);
-  }, [data?.jobs]);
+  }, [allJobs]);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
@@ -135,9 +414,26 @@ export function Jobs() {
         }
       />
 
-      <JobMap totalJobs={data?.jobs.length ?? 0} />
+      {/* Interactive map */}
+      {!isLoading && (
+        <JobMap
+          jobs={allJobs}
+          activeDistrict={activeDistrict}
+          onDistrictClick={handleDistrictClick}
+        />
+      )}
 
-      <div className="flex flex-col gap-3 mb-6 -mt-1">
+      {/* Category grid */}
+      {!isLoading && (
+        <JobCategoriesGrid
+          jobs={allJobs}
+          activeCategory={activeCategory}
+          onCategoryClick={handleCategoryClick}
+        />
+      )}
+
+      {/* Filter chips */}
+      <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
           <SlidersHorizontal className="h-3.5 w-3.5 text-muted-foreground shrink-0 ml-0.5" />
           <Chip label="All Categories" active={!activeCategory} onClick={() => setActiveCategory(null)} />
@@ -170,23 +466,38 @@ export function Jobs() {
             <AlertCircle className="h-3 w-3" />Urgent Only
           </button>
           {hasActiveFilter && (
-            <button onClick={() => { setActiveCategory(null); setActivePayType(null); setActiveWorkType(null); setUrgentOnly(false); }}
+            <button onClick={clearAll}
               className="flex items-center gap-1 h-8 px-3 rounded-full text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0 ml-1">
-              <X className="h-3 w-3" />Clear
+              <X className="h-3 w-3" />Clear all
             </button>
           )}
         </div>
 
         {hasActiveFilter && (
-          <p className="text-xs text-muted-foreground">Showing <span className="font-semibold text-foreground">{jobs.length}</span> of {data?.jobs.length} jobs</p>
+          <div className="flex items-center gap-2 flex-wrap">
+            <p className="text-xs text-muted-foreground">
+              Showing <span className="font-semibold text-foreground">{jobs.length}</span> of {allJobs.length} jobs
+            </p>
+            {activeDistrict && (
+              <span className="flex items-center gap-1 text-xs font-semibold bg-blue-500/10 text-blue-700 rounded-full px-2.5 py-1">
+                <MapPin className="h-3 w-3" />{activeDistrict}
+              </span>
+            )}
+            {activeCategory && (
+              <span className="flex items-center gap-1 text-xs font-semibold bg-primary/10 text-primary rounded-full px-2.5 py-1">
+                {label(JOB_CATEGORY_LABELS, activeCategory)}
+              </span>
+            )}
+          </div>
         )}
       </div>
 
+      {/* Jobs grid */}
       {isLoading ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {[1,2,3,4,5,6].map((i) => <div key={i} className="h-52 bg-muted rounded-2xl animate-pulse" />)}
         </div>
-      ) : (
+      ) : jobs.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {jobs.map((job) => (
             <div key={job.id} className="group relative bg-card border border-border rounded-2xl p-5 card-hover flex flex-col h-full overflow-hidden">
@@ -232,9 +543,7 @@ export function Jobs() {
             </div>
           ))}
         </div>
-      )}
-
-      {!isLoading && jobs.length === 0 && (
+      ) : (
         <div className="text-center py-20 text-muted-foreground">
           <div className="w-16 h-16 rounded-2xl bg-blue-500/10 flex items-center justify-center mx-auto mb-4">
             <Briefcase className="h-8 w-8 text-blue-500/50" />
@@ -242,7 +551,7 @@ export function Jobs() {
           <p className="text-lg font-display font-semibold">{hasActiveFilter ? "No jobs match these filters" : "No jobs found"}</p>
           <p className="text-sm mt-1">{hasActiveFilter ? "Try adjusting your filters" : "Be the first to post a job in your area"}</p>
           {hasActiveFilter && (
-            <button onClick={() => { setActiveCategory(null); setActivePayType(null); setActiveWorkType(null); setUrgentOnly(false); }} className="mt-4 text-primary text-sm font-semibold hover:underline">
+            <button onClick={clearAll} className="mt-4 text-primary text-sm font-semibold hover:underline">
               Clear all filters
             </button>
           )}

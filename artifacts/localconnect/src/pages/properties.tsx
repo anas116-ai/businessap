@@ -1,6 +1,9 @@
 import { useListProperties } from "@workspace/api-client-react";
 import { Link } from "wouter";
-import { Building2, MapPin, Bed, Bath, Square, IndianRupee, Phone, MessageCircle, Tag, Plus, SlidersHorizontal, X } from "lucide-react";
+import {
+  Building2, MapPin, Bed, Bath, Square, IndianRupee, Phone, MessageCircle,
+  Tag, Plus, SlidersHorizontal, X, Home, Briefcase, Store, TreePine, TrendingUp
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { PageHeader } from "@/components/PageHeader";
@@ -15,6 +18,13 @@ const LISTING_COLOR: Record<string, string> = {
   PG: "bg-pink-500 text-white",
 };
 
+const LISTING_BG: Record<string, string> = {
+  RENT: "from-blue-500 to-indigo-600",
+  SALE: "from-orange-500 to-red-500",
+  LEASE: "from-violet-500 to-purple-600",
+  PG: "from-pink-500 to-rose-600",
+};
+
 function Chip({ label: lbl, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
     <button onClick={onClick}
@@ -27,14 +37,76 @@ function Chip({ label: lbl, active, onClick }: { label: string; active: boolean;
 }
 
 const LISTING_TYPES = [
-  { v: "RENT", label: "For Rent" }, { v: "SALE", label: "For Sale" },
-  { v: "LEASE", label: "For Lease" }, { v: "PG", label: "PG" },
+  { v: "RENT", label: "For Rent", icon: Home, color: "from-blue-500 to-indigo-600" },
+  { v: "SALE", label: "For Sale", icon: TrendingUp, color: "from-orange-500 to-red-500" },
+  { v: "LEASE", label: "For Lease", icon: Briefcase, color: "from-violet-500 to-purple-600" },
+  { v: "PG", label: "PG / Hostel", icon: Building2, color: "from-pink-500 to-rose-600" },
 ];
+
 const PROP_TYPES = [
   { v: "APARTMENT", label: "Apartment" }, { v: "HOUSE", label: "House" },
   { v: "SHOP", label: "Shop" }, { v: "OFFICE", label: "Office" },
   { v: "LAND", label: "Land" }, { v: "PG_HOSTEL", label: "PG/Hostel" },
 ];
+
+function PropertyTypeStats({
+  properties,
+  activeListingType,
+  onTypeClick,
+}: {
+  properties: { listingType?: string | null; price?: number }[];
+  activeListingType: string | null;
+  onTypeClick: (t: string) => void;
+}) {
+  const stats = useMemo(() => {
+    return LISTING_TYPES.map(lt => {
+      const items = properties.filter(p => p.listingType === lt.v);
+      const minPrice = items.length ? Math.min(...items.map(p => p.price ?? 0)) : 0;
+      return { ...lt, count: items.length, minPrice };
+    });
+  }, [properties]);
+
+  return (
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      {stats.map(item => {
+        const Icon = item.icon;
+        const isActive = activeListingType === item.v;
+        return (
+          <button key={item.v} onClick={() => item.count > 0 && onTypeClick(item.v)}
+            className={cn(
+              "relative rounded-2xl p-5 flex flex-col gap-3 text-left transition-all duration-200 overflow-hidden border",
+              isActive
+                ? "border-transparent shadow-lg scale-[1.02]"
+                : item.count > 0
+                  ? "border-border/60 bg-card hover:scale-[1.01] hover:shadow-md"
+                  : "border-border/30 bg-muted/20 opacity-60 cursor-default"
+            )}>
+            {isActive && <div className={cn("absolute inset-0 bg-gradient-to-br opacity-100", item.color)} />}
+            <div className={cn(
+              "relative w-9 h-9 rounded-xl flex items-center justify-center",
+              isActive ? "bg-white/20" : `bg-gradient-to-br ${item.color}`
+            )}>
+              <Icon className={cn("h-4.5 w-4.5", isActive ? "text-white" : "text-white")} />
+            </div>
+            <div className="relative">
+              <div className={cn("text-2xl font-display font-bold", isActive ? "text-white" : "")}>
+                {item.count}
+              </div>
+              <div className={cn("text-xs font-semibold mt-0.5", isActive ? "text-white/80" : "text-muted-foreground")}>
+                {item.label}
+              </div>
+              {item.count > 0 && (
+                <div className={cn("text-[10px] mt-1", isActive ? "text-white/70" : "text-muted-foreground")}>
+                  from ₹{item.minPrice >= 100000 ? `${(item.minPrice / 100000).toFixed(0)}L` : item.minPrice.toLocaleString("en-IN")}
+                </div>
+              )}
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 export function Properties() {
   const { data, isLoading } = useListProperties();
@@ -43,20 +115,23 @@ export function Properties() {
   const [negotiableOnly, setNegotiableOnly] = useState(false);
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
 
+  const allProperties = useMemo(() => data?.properties ?? [], [data?.properties]);
+
   const properties = useMemo(() => {
-    let filtered = data?.properties ?? [];
+    let filtered = allProperties;
     if (activeListingType) filtered = filtered.filter(p => p.listingType === activeListingType);
     if (activePropType) filtered = filtered.filter(p => p.propertyType === activePropType);
     if (negotiableOnly) filtered = filtered.filter(p => p.isNegotiable);
     if (maxPrice) filtered = filtered.filter(p => p.price <= maxPrice);
     return filtered;
-  }, [data?.properties, activeListingType, activePropType, negotiableOnly, maxPrice]);
+  }, [allProperties, activeListingType, activePropType, negotiableOnly, maxPrice]);
 
   const hasActiveFilter = !!(activeListingType || activePropType || negotiableOnly || maxPrice);
-  const isRentalMode = activeListingType === "RENT" || activeListingType === "PG";
+
+  const handleTypeClick = (t: string) => setActiveListingType(prev => prev === t ? null : t);
 
   return (
-    <div className="space-y-0 animate-in fade-in duration-500">
+    <div className="space-y-6 animate-in fade-in duration-500">
       <PageHeader
         title="Real Estate"
         subtitle="Browse properties for rent, sale, PG accommodation and commercial spaces."
@@ -71,8 +146,17 @@ export function Properties() {
         }
       />
 
+      {/* Property type stats — interactive */}
+      {!isLoading && (
+        <PropertyTypeStats
+          properties={allProperties}
+          activeListingType={activeListingType}
+          onTypeClick={handleTypeClick}
+        />
+      )}
+
       {/* Filter bar */}
-      <div className="flex flex-col gap-3 mb-6 -mt-2">
+      <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
           <SlidersHorizontal className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
           <Chip label="All Types" active={!activeListingType} onClick={() => setActiveListingType(null)} />
@@ -81,7 +165,7 @@ export function Properties() {
           ))}
         </div>
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-          <span className="text-xs text-muted-foreground shrink-0 ml-0.5">Property:</span>
+          <span className="text-xs text-muted-foreground shrink-0 ml-0.5">Type:</span>
           {PROP_TYPES.map(t => (
             <Chip key={t.v} label={t.label} active={activePropType === t.v} onClick={() => setActivePropType(prev => prev === t.v ? null : t.v)} />
           ))}
@@ -100,7 +184,7 @@ export function Properties() {
           )}
         </div>
         {hasActiveFilter && (
-          <p className="text-xs text-muted-foreground">Showing <span className="font-semibold text-foreground">{properties.length}</span> of {data?.properties.length} properties</p>
+          <p className="text-xs text-muted-foreground">Showing <span className="font-semibold text-foreground">{properties.length}</span> of {allProperties.length} properties</p>
         )}
       </div>
 
@@ -108,11 +192,12 @@ export function Properties() {
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {[1,2,3,4,5,6].map((i) => <div key={i} className="h-80 bg-muted rounded-2xl animate-pulse" />)}
         </div>
-      ) : (
+      ) : properties.length > 0 ? (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {properties.map((property) => (
             <div key={property.id} className="group bg-card border border-border rounded-2xl overflow-hidden card-hover flex flex-col h-full">
-              <div className="h-48 bg-gradient-to-br from-indigo-500/10 to-blue-400/5 relative">
+              <div className="h-48 relative">
+                <div className={cn("absolute inset-0 bg-gradient-to-br opacity-20", LISTING_BG[property.listingType ?? "RENT"])} />
                 {property.images?.length ? (
                   <img src={property.images[0]} alt={property.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 ) : <div className="w-full h-full flex items-center justify-center"><Building2 className="w-14 h-14 text-indigo-500/15" /></div>}
@@ -164,15 +249,14 @@ export function Properties() {
               </div>
             </div>
           ))}
-
-          {properties.length === 0 && (
-            <div className="col-span-full py-20 text-center">
-              <div className="w-16 h-16 rounded-2xl bg-indigo-500/10 flex items-center justify-center mx-auto mb-4"><Building2 className="h-8 w-8 text-indigo-500/50" /></div>
-              <p className="text-lg font-display font-semibold">{hasActiveFilter ? "No properties match these filters" : "No properties listed yet"}</p>
-              {hasActiveFilter ? <button onClick={() => { setActiveListingType(null); setActivePropType(null); setNegotiableOnly(false); setMaxPrice(null); }} className="mt-4 text-primary text-sm font-semibold hover:underline">Clear filters</button>
-                : <><p className="text-sm text-muted-foreground mt-1 mb-5">Be the first to list a property</p><Link href="/properties/list"><Button>List a Property</Button></Link></>}
-            </div>
-          )}
+        </div>
+      ) : (
+        <div className="col-span-full py-20 text-center">
+          <div className="w-16 h-16 rounded-2xl bg-indigo-500/10 flex items-center justify-center mx-auto mb-4"><Building2 className="h-8 w-8 text-indigo-500/50" /></div>
+          <p className="text-lg font-display font-semibold">{hasActiveFilter ? "No properties match these filters" : "No properties listed yet"}</p>
+          {hasActiveFilter
+            ? <button onClick={() => { setActiveListingType(null); setActivePropType(null); setNegotiableOnly(false); setMaxPrice(null); }} className="mt-4 text-primary text-sm font-semibold hover:underline">Clear filters</button>
+            : <><p className="text-sm text-muted-foreground mt-1 mb-5">Be the first to list a property</p><Link href="/properties/list"><Button>List a Property</Button></Link></>}
         </div>
       )}
     </div>
