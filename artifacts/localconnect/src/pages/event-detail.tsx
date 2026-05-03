@@ -102,14 +102,14 @@ export function EventDetail() {
                   <p className="text-xs text-muted-foreground">{format(eventDate, "h:mm a")}</p>
                 </div>
               </div>
-              {event.expectedAttendance && (
+              {(event as any).expectedAttendance && (
                 <div className="flex items-start gap-3">
                   <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
                     <Users className="h-4 w-4 text-primary" />
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wide mb-0.5">Expected Attendance</p>
-                    <p className="text-sm font-medium">{event.expectedAttendance.toLocaleString("en-IN")} people</p>
+                    <p className="text-sm font-medium">{(event as any).expectedAttendance.toLocaleString("en-IN")} people</p>
                   </div>
                 </div>
               )}

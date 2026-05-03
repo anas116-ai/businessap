@@ -13,8 +13,8 @@ const mockUser: UserProfile = {
   phone: "+91 9876543210",
   email: "aarav.p@example.com",
   roles: ["worker", "consumer"],
-  district: "Pune",
-  state: "Maharashtra",
+  district: "Guntur",
+  state: "Andhra Pradesh",
   isActive: true,
   createdAt: new Date().toISOString(),
 };

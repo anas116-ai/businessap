@@ -58,7 +58,7 @@ export function ServiceDetail() {
     queryFn: () => apiGet(`/reviews/${id}`),
     enabled: !!id,
   });
-  const reviews: any[] = reviewsData?.reviews ?? [];
+  const reviews: any[] = (reviewsData as any)?.reviews ?? [];
 
   if (isLoading) {
     return (

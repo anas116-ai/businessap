@@ -44,7 +44,7 @@ export function Bookmarks() {
   );
 
   return (
-    <div className="space-y-0 animate-in fade-in duration-500">
+    <div className="space-y-6 animate-in fade-in duration-500">
       <PageHeader
         title="Saved Items"
         subtitle="Your bookmarked jobs, businesses, products, and more — all in one place."
