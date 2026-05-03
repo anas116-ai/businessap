@@ -1,12 +1,12 @@
 import { useListJobs } from "@workspace/api-client-react";
 import { Link } from "wouter";
-import { Briefcase, MapPin, Clock, IndianRupee, AlertCircle, MessageCircle, Plus } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Briefcase, MapPin, Clock, IndianRupee, AlertCircle, MessageCircle, Plus, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { PageHeader } from "@/components/PageHeader";
 import { JOB_CATEGORY_LABELS, PAY_TYPE_LABELS, label } from "@/lib/categoryLabels";
 import { cn } from "@/lib/utils";
+import { useState, useMemo } from "react";
 
 const CATEGORY_COLOR: Record<string, string> = {
   CATERING_AND_EVENTS: "bg-orange-500/10 text-orange-700",
@@ -23,8 +23,40 @@ const CATEGORY_COLOR: Record<string, string> = {
   AGRICULTURE_WORK: "bg-lime-500/10 text-lime-700",
 };
 
+function Chip({ label: lbl, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+  return (
+    <button onClick={onClick}
+      className={cn("h-8 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all shrink-0",
+        active ? "bg-primary text-white shadow-sm" : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
+      )}>
+      {lbl}
+    </button>
+  );
+}
+
 export function Jobs() {
   const { data, isLoading } = useListJobs();
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [activePayType, setActivePayType] = useState<string | null>(null);
+  const [activeWorkType, setActiveWorkType] = useState<string | null>(null);
+  const [urgentOnly, setUrgentOnly] = useState(false);
+
+  const jobs = useMemo(() => {
+    let filtered = data?.jobs ?? [];
+    if (activeCategory) filtered = filtered.filter(j => j.category === activeCategory);
+    if (activePayType) filtered = filtered.filter(j => j.payType === activePayType);
+    if (activeWorkType) filtered = filtered.filter(j => j.workType === activeWorkType);
+    if (urgentOnly) filtered = filtered.filter(j => j.isUrgent);
+    return filtered;
+  }, [data?.jobs, activeCategory, activePayType, activeWorkType, urgentOnly]);
+
+  const hasActiveFilter = !!(activeCategory || activePayType || activeWorkType || urgentOnly);
+
+  const topCategories = useMemo(() => {
+    if (!data?.jobs) return [];
+    const counts = data.jobs.reduce<Record<string, number>>((acc, j) => { acc[j.category ?? ""] = (acc[j.category ?? ""] || 0) + 1; return acc; }, {});
+    return Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k]) => k);
+  }, [data?.jobs]);
 
   return (
     <div className="space-y-0 animate-in fade-in duration-500">
@@ -36,12 +68,57 @@ export function Jobs() {
         action={
           <Link href="/jobs/post">
             <Button className="bg-primary text-white hover:bg-primary/90 shadow-sm btn-glow rounded-xl gap-2">
-              <Plus className="h-4 w-4" />
-              Post a Job
+              <Plus className="h-4 w-4" />Post a Job
             </Button>
           </Link>
         }
       />
+
+      {/* Filter bar */}
+      <div className="flex flex-col gap-3 mb-6 -mt-2">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+          <SlidersHorizontal className="h-3.5 w-3.5 text-muted-foreground shrink-0 ml-0.5" />
+          <Chip label="All Categories" active={!activeCategory} onClick={() => setActiveCategory(null)} />
+          {topCategories.map(cat => (
+            <Chip key={cat} label={label(JOB_CATEGORY_LABELS, cat)} active={activeCategory === cat} onClick={() => setActiveCategory(prev => prev === cat ? null : cat)} />
+          ))}
+        </div>
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+          {[
+            { k: "workType", label: "Full-time", v: "Full-time" },
+            { k: "workType", label: "Part-time", v: "Part-time" },
+            { k: "workType", label: "Contract", v: "Contract" },
+            { k: "workType", label: "Freelance", v: "Freelance" },
+          ].map(opt => (
+            <Chip key={opt.v} label={opt.label} active={activeWorkType === opt.v} onClick={() => setActiveWorkType(prev => prev === opt.v ? null : opt.v)} />
+          ))}
+          <div className="w-px h-5 bg-border shrink-0 mx-1" />
+          {[
+            { label: "Monthly", v: "PER_MONTH" },
+            { label: "Daily", v: "PER_DAY" },
+            { label: "Per Hour", v: "PER_HOUR" },
+          ].map(opt => (
+            <Chip key={opt.v} label={opt.label} active={activePayType === opt.v} onClick={() => setActivePayType(prev => prev === opt.v ? null : opt.v)} />
+          ))}
+          <div className="w-px h-5 bg-border shrink-0 mx-1" />
+          <button onClick={() => setUrgentOnly(p => !p)}
+            className={cn("h-8 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all shrink-0 flex items-center gap-1.5",
+              urgentOnly ? "bg-red-500 text-white" : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
+            )}>
+            <AlertCircle className="h-3 w-3" />Urgent Only
+          </button>
+          {hasActiveFilter && (
+            <button onClick={() => { setActiveCategory(null); setActivePayType(null); setActiveWorkType(null); setUrgentOnly(false); }}
+              className="flex items-center gap-1 h-8 px-3 rounded-full text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0 ml-1">
+              <X className="h-3 w-3" />Clear
+            </button>
+          )}
+        </div>
+
+        {hasActiveFilter && (
+          <p className="text-xs text-muted-foreground">Showing <span className="font-semibold text-foreground">{jobs.length}</span> of {data?.jobs.length} jobs</p>
+        )}
+      </div>
 
       {isLoading ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -49,36 +126,26 @@ export function Jobs() {
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {data?.jobs.map((job) => (
+          {jobs.map((job) => (
             <div key={job.id} className="group relative bg-card border border-border rounded-2xl p-5 card-hover flex flex-col h-full overflow-hidden">
-              {/* Urgency stripe */}
-              {job.isUrgent && (
-                <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-red-500 to-orange-400 rounded-t-2xl" />
-              )}
-
+              {job.isUrgent && <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-red-500 to-orange-400 rounded-t-2xl" />}
               <div className="flex justify-between items-start mb-3">
                 <div className="flex gap-2 flex-wrap">
                   {job.isUrgent && (
-                    <Badge className="bg-red-500/10 text-red-600 border-0 text-[10px] font-bold gap-1">
-                      <AlertCircle className="w-2.5 h-2.5" />
-                      URGENT
-                    </Badge>
+                    <span className="inline-flex items-center gap-1 bg-red-500/10 text-red-600 text-[10px] font-bold px-2 py-0.5 rounded-lg">
+                      <AlertCircle className="w-2.5 h-2.5" />URGENT
+                    </span>
                   )}
-                  <span className={cn(
-                    "inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-lg",
-                    CATEGORY_COLOR[job.category ?? ""] ?? "bg-primary/10 text-primary"
-                  )}>
+                  <span className={cn("inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-lg", CATEGORY_COLOR[job.category ?? ""] ?? "bg-primary/10 text-primary")}>
                     {label(JOB_CATEGORY_LABELS, job.category ?? "")}
                   </span>
                 </div>
                 <BookmarkButton type="JOB" referenceId={job.id} title={job.title} description={job.locationAddress} />
               </div>
-
               <Link href={`/jobs/${job.id}`}>
                 <h3 className="font-display font-bold text-lg leading-snug mb-1 group-hover:text-primary transition-colors cursor-pointer line-clamp-2">{job.title}</h3>
               </Link>
               <p className="text-sm text-muted-foreground font-medium mb-4">{job.employerName}</p>
-
               <div className="mt-auto space-y-2 pt-3 border-t border-border/60">
                 <div className="flex items-center text-xs text-muted-foreground">
                   <MapPin className="w-3.5 h-3.5 mr-1.5 text-primary/60 shrink-0" />
@@ -94,14 +161,9 @@ export function Jobs() {
                     {job.payAmount?.toLocaleString("en-IN")}
                     <span className="text-muted-foreground font-normal text-xs ml-1">{label(PAY_TYPE_LABELS, job.payType ?? "")}</span>
                   </div>
-                  <a
-                    href={`https://wa.me/?text=${encodeURIComponent(`Hi, I saw your job "${job.title}" on LocalConnect`)}`}
-                    target="_blank" rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-1 rounded-lg transition-colors"
-                  >
-                    <MessageCircle className="w-3 h-3" />
-                    WhatsApp
+                  <a href={`https://wa.me/?text=${encodeURIComponent(`Hi, I saw your job "${job.title}" on LocalConnect`)}`} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
+                    className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-1 rounded-lg transition-colors">
+                    <MessageCircle className="w-3 h-3" />WhatsApp
                   </a>
                 </div>
               </div>
@@ -110,13 +172,18 @@ export function Jobs() {
         </div>
       )}
 
-      {!isLoading && !data?.jobs.length && (
+      {!isLoading && jobs.length === 0 && (
         <div className="text-center py-20 text-muted-foreground">
           <div className="w-16 h-16 rounded-2xl bg-blue-500/10 flex items-center justify-center mx-auto mb-4">
             <Briefcase className="h-8 w-8 text-blue-500/50" />
           </div>
-          <p className="text-lg font-display font-semibold">No jobs found</p>
-          <p className="text-sm mt-1">Be the first to post a job in your area</p>
+          <p className="text-lg font-display font-semibold">{hasActiveFilter ? "No jobs match these filters" : "No jobs found"}</p>
+          <p className="text-sm mt-1">{hasActiveFilter ? "Try adjusting your filters" : "Be the first to post a job in your area"}</p>
+          {hasActiveFilter && (
+            <button onClick={() => { setActiveCategory(null); setActivePayType(null); setActiveWorkType(null); setUrgentOnly(false); }} className="mt-4 text-primary text-sm font-semibold hover:underline">
+              Clear all filters
+            </button>
+          )}
         </div>
       )}
     </div>
