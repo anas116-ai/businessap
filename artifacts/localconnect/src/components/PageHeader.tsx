@@ -67,10 +67,7 @@ export function PageHeader({ title, subtitle, icon, gradient = "orange", action 
 
   return (
     <div className="relative -mx-4 md:-mx-8 -mt-4 md:-mt-8 mb-8 overflow-hidden">
-      {/* Full gradient background */}
       <div className={cn("absolute inset-0 bg-gradient-to-br", cfg.bg)} />
-
-      {/* Motion.ai-style dot/node pattern overlay */}
       <div className="absolute inset-0 opacity-20"
         style={{
           backgroundImage: `radial-gradient(circle 1.5px at 12% 30%, white 0%, transparent 100%),
@@ -84,8 +81,6 @@ export function PageHeader({ title, subtitle, icon, gradient = "orange", action 
             radial-gradient(circle 1px at 8% 75%, white 0%, transparent 100%)`,
         }}
       />
-
-      {/* Connection lines pattern */}
       <svg className="absolute inset-0 w-full h-full opacity-10" preserveAspectRatio="xMidYMid slice">
         <line x1="12%" y1="30%" x2="28%" y2="60%" stroke="white" strokeWidth="0.5"/>
         <line x1="28%" y1="60%" x2="45%" y2="20%" stroke="white" strokeWidth="0.5"/>
@@ -95,17 +90,11 @@ export function PageHeader({ title, subtitle, icon, gradient = "orange", action 
         <line x1="8%" y1="75%" x2="28%" y2="60%" stroke="white" strokeWidth="0.5"/>
         <line x1="45%" y1="20%" x2="78%" y2="35%" stroke="white" strokeWidth="0.5"/>
       </svg>
-
-      {/* Radial glow orbs */}
       <div className={cn("absolute -top-16 -right-16 w-64 h-64 rounded-full blur-3xl bg-gradient-to-br opacity-50", cfg.orb1)} />
       <div className={cn("absolute -bottom-12 -left-12 w-48 h-48 rounded-full blur-3xl bg-gradient-to-br opacity-40", cfg.orb2)} />
-
-      {/* Large decorative text watermark */}
       <div className="absolute right-8 top-1/2 -translate-y-1/2 text-8xl font-display font-black text-white/5 select-none pointer-events-none tracking-tighter hidden md:block">
         {title.slice(0, 2).toUpperCase()}
       </div>
-
-      {/* Content */}
       <div className="relative px-4 md:px-8 pt-8 pb-7">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 max-w-6xl mx-auto">
           <div className="flex items-start gap-4">
@@ -115,25 +104,13 @@ export function PageHeader({ title, subtitle, icon, gradient = "orange", action 
               </div>
             )}
             <div>
-              <h1 className="text-3xl md:text-4xl font-display font-bold tracking-tight text-white drop-shadow-sm">
-                {title}
-              </h1>
-              {subtitle && (
-                <p className="mt-1.5 text-white/75 text-sm md:text-base max-w-xl leading-relaxed">
-                  {subtitle}
-                </p>
-              )}
+              <h1 className="text-3xl md:text-4xl font-display font-bold tracking-tight text-white drop-shadow-sm">{title}</h1>
+              {subtitle && <p className="mt-1.5 text-white/75 text-sm md:text-base max-w-xl leading-relaxed">{subtitle}</p>}
             </div>
           </div>
-          {action && (
-            <div className="shrink-0">
-              {action}
-            </div>
-          )}
+          {action && <div className="shrink-0">{action}</div>}
         </div>
       </div>
-
-      {/* Bottom fade edge */}
       <div className="absolute bottom-0 left-0 right-0 h-px bg-white/10" />
     </div>
   );
