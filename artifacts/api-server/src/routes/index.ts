@@ -9,6 +9,9 @@ import propertiesRouter from "./properties";
 import eventsRouter from "./events";
 import reviewsRouter from "./reviews";
 import dashboardRouter from "./dashboard";
+import notificationsRouter from "./notifications";
+import bookmarksRouter from "./bookmarks";
+import searchRouter from "./search";
 
 const router: IRouter = Router();
 
@@ -22,5 +25,8 @@ router.use(propertiesRouter);
 router.use(eventsRouter);
 router.use(reviewsRouter);
 router.use(dashboardRouter);
+router.use(notificationsRouter);
+router.use(bookmarksRouter);
+router.use(searchRouter);
 
 export default router;
