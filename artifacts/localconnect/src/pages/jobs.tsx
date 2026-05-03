@@ -298,21 +298,28 @@ function JobCategoriesGrid({
   const visible = expanded ? sorted : sorted.slice(0, 20);
 
   return (
-    <div className="bg-card border border-border/80 rounded-3xl p-5 shadow-sm">
-      <div className="flex items-center justify-between mb-4">
+    <div className="relative overflow-hidden rounded-3xl border border-border/70 bg-card p-5 shadow-xl shadow-primary/5">
+      <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 via-transparent to-fuchsia-500/5" />
+      <div className="absolute -top-20 -right-20 h-48 w-48 rounded-full bg-orange-500/10 blur-3xl" />
+      <div className="absolute -bottom-24 -left-24 h-56 w-56 rounded-full bg-blue-500/10 blur-3xl" />
+      <div className="relative flex items-center justify-between mb-4">
         <div>
-          <h2 className="font-display font-bold text-lg">Browse All Job Types</h2>
+          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-semibold text-primary mb-2">
+            <Sparkles className="h-3.5 w-3.5" />
+            72 neon job categories
+          </div>
+          <h2 className="font-display font-bold text-xl md:text-2xl">Browse All Job Types</h2>
           <p className="text-sm text-muted-foreground">{allCategories.length} categories · {jobs.length} live jobs in Guntur area</p>
         </div>
         {activeCategory && (
           <button onClick={() => onCategoryClick(activeCategory)}
-            className="flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground bg-muted/60 rounded-full px-3 py-1.5 transition-colors">
+            className="flex items-center gap-1 text-xs font-semibold text-foreground bg-background/80 border border-border rounded-full px-3 py-1.5 transition-colors hover:border-primary/30 hover:text-primary">
             <X className="h-3 w-3" />Clear
           </button>
         )}
       </div>
 
-      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3">
+      <div className="relative grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3">
         {visible.map((cat, idx) => {
           const meta = CAT_ICON[cat] ?? { icon: Briefcase, emoji: "🔹" };
           const Icon = meta.icon;
@@ -322,25 +329,27 @@ function JobCategoriesGrid({
           return (
             <button key={cat} onClick={() => onCategoryClick(cat)}
               className={cn(
-                "flex flex-col items-center gap-2.5 p-3 rounded-2xl text-center transition-all duration-200 border min-h-[132px]",
+                "group relative flex flex-col items-center gap-2.5 p-3 rounded-2xl text-center transition-all duration-200 border min-h-[132px] overflow-hidden",
                 isActive
-                  ? "border-primary/30 bg-primary/5 shadow-sm scale-[1.03]"
+                  ? "border-primary/40 bg-primary/10 shadow-lg shadow-primary/15 scale-[1.03]"
                   : count > 0
-                    ? "border-border/60 bg-card hover:bg-muted/40 hover:scale-[1.02] hover:border-primary/20"
-                    : "border-border/30 bg-muted/20 opacity-60 cursor-default"
+                    ? "border-border/60 bg-gradient-to-br from-background to-muted/20 hover:scale-[1.02] hover:border-primary/30 hover:shadow-md hover:shadow-primary/10"
+                    : "border-border/30 bg-muted/20 opacity-70 cursor-default"
               )}>
+              <div className={cn("absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-gradient-to-br", gradient)} />
+              <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_top_right,_rgba(255,255,255,0.45),_transparent_35%)]" />
               <div className={cn(
-                "w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-lg",
-                isActive ? `bg-gradient-to-br ${gradient} shadow-sm` : count > 0 ? `bg-gradient-to-br ${gradient} opacity-80` : "bg-muted"
+                "relative w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-lg border border-white/20 shadow-lg",
+                isActive ? `bg-gradient-to-br ${gradient}` : count > 0 ? `bg-gradient-to-br ${gradient} opacity-90` : "bg-muted"
               )}>
-                <span className="leading-none">{meta.emoji}</span>
-                <Icon className="hidden h-4 w-4 text-white" />
+                <span className="leading-none text-base">{meta.emoji}</span>
+                <Icon className="absolute h-4 w-4 text-white/95 drop-shadow-[0_0_8px_rgba(255,255,255,0.6)]" />
               </div>
-              <span className={cn("text-[10px] font-semibold leading-tight line-clamp-2", isActive ? "text-primary" : count > 0 ? "text-foreground" : "text-muted-foreground")}>
+              <span className={cn("relative text-[10px] font-semibold leading-tight line-clamp-2", isActive ? "text-primary" : count > 0 ? "text-foreground" : "text-muted-foreground")}>
                 {label(JOB_CATEGORY_LABELS, cat).replace(" & ", " &\n")}
               </span>
               {count > 0 && (
-                <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded-md", isActive ? "bg-primary text-white" : "bg-primary/10 text-primary")}>
+                <span className={cn("relative text-[10px] font-bold px-1.5 py-0.5 rounded-md", isActive ? "bg-primary text-white" : "bg-primary/10 text-primary")}>
                   {count}
                 </span>
               )}
@@ -350,7 +359,7 @@ function JobCategoriesGrid({
       </div>
 
       <button onClick={() => setExpanded(p => !p)}
-        className="mt-4 w-full flex items-center justify-center gap-2 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors">
+        className="relative mt-4 w-full flex items-center justify-center gap-2 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors">
         {expanded ? <><ChevronUp className="h-4 w-4" />Show less</> : <><ChevronDown className="h-4 w-4" />Show all {allCategories.length} categories</>}
       </button>
     </div>
